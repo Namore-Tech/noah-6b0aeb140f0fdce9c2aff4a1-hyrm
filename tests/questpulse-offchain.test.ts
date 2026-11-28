@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 /** QuestPulse must stay off-chain: the code paths that record votes may not import Solana/Anchor code. */
-const FILES = ["shared/domain.ts", "shared/view.ts", "src/lib/data/adapters.ts", "src/lib/data/DataProvider.tsx", "src/components/bp/project/QuestPulse.tsx"];
+const FILES = ["shared/domain.ts", "shared/view.ts", "src/lib/data/adapters.ts", "src/lib/data/DataProvider.tsx", "src/components/bp/project/QuestPulse.tsx", "src/lib/questpulse.ts", "src/components/bp/charts.tsx", "src/pages/QuestPulse.tsx", "src/pages/ForecastDetail.tsx"];
 const FORBIDDEN = [/@solana\//, /@coral-xyz\/anchor/, /lib\/solana/, /useOnchainTx/, /sendTransaction/];
 
 describe("QuestPulse votes are off-chain", () => {

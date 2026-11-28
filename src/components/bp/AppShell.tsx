@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { LayoutDashboard, Compass, Plus, Bot, ScrollText, UserRound, KeyRound, FlaskConical, RotateCcw, Loader2, Sun, Moon, Info } from "lucide-react";
+import { LayoutDashboard, Compass, Radio, Plus, Bot, ScrollText, UserRound, KeyRound, FlaskConical, RotateCcw, Loader2, Sun, Moon, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -14,9 +14,10 @@ import { ProfileDialog } from "./ProfileDialog";
 import { cn } from "@/lib/utils";
 import { SOLANA_CLUSTER } from "@/lib/config";
 
-const NAV = [
+const NAV: { to: string; label: string; short?: string; icon: typeof Compass; end?: boolean }[] = [
   { to: "/", label: "Home", icon: LayoutDashboard, end: true },
   { to: "/projects", label: "Discover", icon: Compass },
+  { to: "/questpulse", label: "QuestPulse", short: "Pulse", icon: Radio },
   { to: "/projects/new", label: "Publish", icon: Plus },
   { to: "/agents", label: "Agents", icon: Bot },
   { to: "/ledger", label: "Ledger", icon: ScrollText },
@@ -229,7 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile: floating glass tab bar */}
-      <nav className="glass-strong fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl p-1 md:hidden" aria-label="Main">
+      <nav className="glass-strong fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl p-1 md:hidden" aria-label="Main">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
@@ -238,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className={({ isActive }) => cn("flex flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] text-muted-foreground transition-colors duration-fast", isActive && "bg-foreground/[0.07] text-foreground")}
           >
             <n.icon className="h-5 w-5" aria-hidden />
-            {n.label}
+            {n.short ?? n.label}
           </NavLink>
         ))}
       </nav>

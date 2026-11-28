@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ShareBar, optColor } from "../charts";
+import { leadingOption } from "@/lib/questpulse";
 import { Check, CheckCircle2, Clock, Gavel, Lock, Megaphone, MoreHorizontal, Plus, Radio, Ban, LineChart as LineIcon, Wand2, ChevronDown } from "lucide-react";
 import type { Forecast, Project, PublicState } from "@shared/types";
 import { Button } from "@/components/ui/button";
@@ -17,7 +20,8 @@ import { daysLeft, fmtDateTime, forecastsOf, profileById, timeAgo } from "@/lib/
 import { draftMilestones } from "@shared/agents";
 import { cn } from "@/lib/utils";
 
-const OPTION_COLORS = ["hsl(var(--pulse))", "hsl(var(--x402))", "hsl(var(--chain))", "hsl(var(--destructive))", "hsl(var(--ok))", "hsl(var(--muted-foreground))"];
+// Option colors: validated categorical tokens (--opt-1…6), stepped separately for light and dark.
+const OPTION_COLORS = [1, 2, 3, 4, 5, 6].map((i) => `hsl(var(--opt-${i}))`);
 
 function toLocalInput(d: Date) {
   const off = d.getTimezoneOffset();
@@ -44,11 +48,16 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
           </h2>
           <InfoTip>Community forecasts on this project. Free, off-chain votes with no wallet transaction. Results are opinion, not verified truth. A named resolver settles each forecast against its written criteria.</InfoTip>
         </div>
-        {canModerate && project.status !== "cancelled" && (
-          <Button onClick={() => setCreating(true)} size="sm" className="gap-1.5">
-            <Plus className="h-4 w-4" /> New forecast
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link to={`/questpulse?project=${project.id}`}>All analytics</Link>
           </Button>
-        )}
+          {canModerate && project.status !== "cancelled" && (
+            <Button onClick={() => setCreating(true)} size="sm" className="gap-1.5">
+              <Plus className="h-4 w-4" /> New forecast
+            </Button>
+          )}
+        </div>
       </div>
 
       {forecasts.length === 0 ? (
@@ -56,26 +65,18 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
           {canModerate ? "Ask whether a milestone will land on time." : "The owner or a moderator can open one."}
         </EmptyState>
       ) : (
-        <div className="space-y-4">
-          {open.map((f) => (
-            <ForecastCard key={f.id} forecast={f} project={project} state={state} />
+        <ul className="grid gap-3 md:grid-cols-2">
+          {[...open, ...past].map((f) => (
+            <ForecastTile key={f.id} f={f} state={state} hideProject />
           ))}
-          {past.length > 0 && (
-            <>
-              <h3 className="pt-2 text-sm font-medium text-muted-foreground">Closed and resolved</h3>
-              {past.map((f) => (
-                <ForecastCard key={f.id} forecast={f} project={project} state={state} />
-              ))}
-            </>
-          )}
-        </div>
+        </ul>
       )}
       <CreateForecastDialog open={creating} onOpenChange={setCreating} project={project} state={state} />
     </section>
   );
 }
 
-function StatusChip({ f }: { f: Forecast }) {
+export function StatusChip({ f }: { f: Forecast }) {
   const left = daysLeft(f.closesAt);
   const map = {
     open: { icon: Clock, text: left <= 0 ? "Closes today" : `Open · ${left}d left`, cls: "bg-pulse/10 text-pulse" },
@@ -91,11 +92,11 @@ function StatusChip({ f }: { f: Forecast }) {
   );
 }
 
-export function ForecastCard({ forecast: f, project, state, compact }: { forecast: Forecast; project: Project; state: PublicState; compact?: boolean }) {
+export function ForecastCard({ forecast: f, project, state, compact, onPage }: { forecast: Forecast; project: Project; state: PublicState; compact?: boolean; /** dedicated forecast page: details open, chart lives on the page */ onPage?: boolean }) {
   const { actorId, me, run } = useData();
   const { prompt } = useConfirm();
   const [showTrend, setShowTrend] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
+  const [showDetails, setShowDetails] = useState(!!onPage);
   const [busy, setBusy] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
   const [updateText, setUpdateText] = useState("");
@@ -205,7 +206,7 @@ export function ForecastCard({ forecast: f, project, state, compact }: { forecas
                     !solid && mine && "ring-2 ring-inset ring-foreground/25",
                   )}
                 >
-                  <span className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: solid ? "hsl(var(--gold) / 0.16)" : i === 0 ? "hsl(var(--pulse) / 0.12)" : "hsl(var(--x402) / 0.1)" }} aria-hidden />
+                  <span className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: solid ? "hsl(var(--gold) / 0.16)" : `hsl(var(--opt-${i + 1}) / 0.13)` }} aria-hidden />
                   <span className="relative flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-medium">
                       {solid && <Check className="h-4 w-4 text-gold" aria-hidden />}
@@ -223,9 +224,8 @@ export function ForecastCard({ forecast: f, project, state, compact }: { forecas
             })}
           </div>
           {total > 0 && (
-            <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]" aria-hidden>
-              <span className="h-full bg-pulse transition-[width] duration-500 ease-smooth" style={{ width: `${tally!.percentages[f.options[0].id]}%` }} />
-              <span className="h-full bg-x402/70 transition-[width] duration-500 ease-smooth" style={{ width: `${tally!.percentages[f.options[1].id]}%` }} />
+            <div className="mt-3 flex h-1.5 gap-[2px] overflow-hidden rounded-full bg-foreground/[0.06]" aria-hidden>
+              {f.options.map((o, i) => (tally!.percentages[o.id] ? <span key={o.id} className="h-full transition-[width] duration-500 ease-smooth" style={{ width: `${tally!.percentages[o.id]}%`, background: OPTION_COLORS[i] }} /> : null))}
             </div>
           )}
         </div>
@@ -268,7 +268,7 @@ export function ForecastCard({ forecast: f, project, state, compact }: { forecas
         {hint && <span>{hint}</span>}
         {!compact && (
           <span className="ml-auto flex items-center gap-1">
-            {total > 0 && (
+            {total > 0 && !onPage && (
               <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowTrend((s) => !s)} aria-expanded={showTrend}>
                 <LineIcon className="h-3.5 w-3.5" /> Trend
               </button>
@@ -375,9 +375,16 @@ function ResolveDialog({ open, onOpenChange, forecast: f }: { open: boolean; onO
 export function CreateForecastDialog({ open, onOpenChange, project, state }: { open: boolean; onOpenChange: (o: boolean) => void; project: Project; state: PublicState }) {
   const { run, actorId } = useData();
   const defaultClose = toLocalInput(new Date(Math.min(Date.now() + 3 * 86_400_000, new Date(project.deadline).getTime())));
-  const [form, setForm] = useState({ question: "", description: "", options: "", closesAt: defaultClose, allowVoteChange: true, resolutionCriteria: "", resolverId: actorId ?? project.ownerId, milestoneId: "none" });
-  const [saving, setSaving] = useState(false);
   const resolvers = [project.ownerId, ...project.moderatorIds];
+  // Default resolver: you if you're the owner/a moderator, otherwise the owner. Recomputed on open,
+  // because the acting identity can change while the page stays mounted (wallet or persona switch).
+  const defaultResolver = actorId && resolvers.includes(actorId) ? actorId : project.ownerId;
+  const [form, setForm] = useState({ question: "", description: "", options: "", closesAt: defaultClose, allowVoteChange: true, resolutionCriteria: "", resolverId: defaultResolver, milestoneId: "none" });
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (open) setForm((f) => ({ ...f, resolverId: defaultResolver, closesAt: f.question || f.resolutionCriteria ? f.closesAt : defaultClose }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, defaultResolver]);
 
   function draftFromMilestone(milestoneId: string) {
     const m = project.milestones.find((x) => x.id === milestoneId);
@@ -554,5 +561,47 @@ function TrendChart({ forecast: f, timeline }: { forecast: Forecast; timeline: {
         ))}
       </figcaption>
     </figure>
+  );
+}
+
+/** Compact forecast tile linking to its dedicated page (hub list and project tab). */
+export function ForecastTile({ f, state, hideProject }: { f: Forecast; state: PublicState; hideProject?: boolean }) {
+  const t = state.tallies[f.id];
+  const project = state.projects.find((p) => p.id === f.projectId);
+  const mine = state.myVotes[f.id];
+  const lead = leadingOption(f, t);
+  const result = f.result ? f.options.find((o) => o.id === f.result!.optionId) : null;
+  return (
+    <li>
+      <Link to={`/questpulse/${f.id}`} className="glass lift group flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <StatusChip f={f} />
+          {mine && <span className="chip bg-gold/15 text-gold">Voted</span>}
+        </div>
+        <h3 className="mt-2 line-clamp-2 font-semibold leading-snug">{f.question}</h3>
+        {!hideProject && <p className="mt-0.5 truncate text-xs text-muted-foreground">{project?.title}</p>}
+        <div className="mt-auto pt-4">
+          <ShareBar options={f.options} counts={t?.counts ?? {}} total={t?.total ?? 0} />
+          <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+            <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5">
+              {f.options.slice(0, 3).map((o, i) => (
+                <span key={o.id} className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full" style={{ background: optColor(i) }} aria-hidden />
+                  {o.label} <span className="tabular-nums text-muted-foreground">{t?.percentages[o.id] ?? 0}%</span>
+                </span>
+              ))}
+            </span>
+            <span className="shrink-0 tabular-nums text-muted-foreground">{t?.total ?? 0} votes</span>
+          </div>
+          {result && (
+            <div className="mt-2 flex items-center gap-1.5 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5 text-ok" aria-hidden />
+              Result: <span className="font-medium">{result.label}</span>
+              {lead && !lead.tie && <span className="text-muted-foreground">· community {lead.option.id === result.id ? "called it" : `leaned ${lead.option.label}`}</span>}
+            </div>
+          )}
+        </div>
+      </Link>
+    </li>
   );
 }

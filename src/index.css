@@ -45,6 +45,14 @@ Semantic provenance colors stay consistent across themes:
     --x402: 232 58% 56%;
     --ok: 152 58% 36%;
 
+    /* chart categorical slots (validated: lightness band, chroma, CVD ΔE ≥ 8, contrast vs surface) */
+    --opt-1: 39 75% 41%;
+    --opt-2: 233 62% 57%;
+    --opt-3: 169 100% 33%;
+    --opt-4: 20 81% 54%;
+    --opt-5: 257 70% 60%;
+    --opt-6: 337 71% 61%;
+
     /* glass */
     --glass-bg: 0 0% 100% / 0.62;
     --glass-bg-strong: 0 0% 100% / 0.8;
@@ -82,56 +90,65 @@ Semantic provenance colors stay consistent across themes:
   }
 
   .dark {
-    --background: 222 24% 8%;           /* #10131A */
-    --background-2: 222 22% 10%;
+    /* Midnight black: near-black with a faint blue cast, graphite-black surfaces. */
+    --background: 228 32% 4%;           /* #07080C */
+    --background-2: 228 28% 6%;
     --foreground: 225 40% 97%;          /* #F3F5FA */
-    --card: 221 24% 13%;                /* #191E29 */
+    --card: 228 20% 8%;                 /* #101218 */
     --card-foreground: 225 40% 97%;
-    --popover: 221 24% 13%;
+    --popover: 228 20% 9%;
     --popover-foreground: 225 40% 97%;
 
     --primary: 225 40% 97%;
-    --primary-foreground: 222 24% 9%;
-    --secondary: 221 20% 17%;
+    --primary-foreground: 228 32% 5%;
+    --secondary: 228 16% 12%;
     --secondary-foreground: 225 40% 97%;
-    --muted: 221 20% 16%;
-    --muted-foreground: 220 14% 63%;    /* #929CAF */
-    --accent: 221 20% 19%;
+    --muted: 228 16% 11%;
+    --muted-foreground: 222 14% 64%;    /* #929CAF-ish on black */
+    --accent: 228 16% 14%;
     --accent-foreground: 225 40% 97%;
     --destructive: 356 80% 66%;
-    --destructive-foreground: 222 24% 8%;
+    --destructive-foreground: 228 32% 5%;
 
-    --border: 221 18% 21%;
-    --input: 221 18% 24%;
+    --border: 228 14% 15%;
+    --input: 228 14% 18%;
     --ring: 40 62% 64%;
 
     --gold: 40 62% 66%;
-    --gold-soft: 40 30% 16%;
+    --gold-soft: 40 34% 12%;
     --chain: 172 52% 56%;
     --pulse: 40 70% 66%;
     --x402: 230 90% 78%;
     --ok: 152 50% 58%;
 
-    --glass-bg: 221 24% 14% / 0.58;
-    --glass-bg-strong: 221 24% 13% / 0.82;
-    --glass-border: 220 30% 80% / 0.09;
-    --glass-highlight: 220 40% 96% / 0.06;
+    --opt-1: 39 61% 48%;
+    --opt-2: 233 80% 68%;
+    --opt-3: 169 83% 34%;
+    --opt-4: 19 72% 54%;
+    --opt-5: 252 74% 69%;
+    --opt-6: 336 62% 61%;
 
-    --shadow-sm: 0 1px 2px hsl(225 40% 2% / 0.4);
-    --shadow-md: 0 8px 24px -8px hsl(225 40% 2% / 0.55), 0 2px 6px -2px hsl(225 40% 2% / 0.4);
-    --shadow-lg: 0 24px 56px -14px hsl(225 40% 2% / 0.7), 0 6px 16px -6px hsl(225 40% 2% / 0.45);
+    --glass-bg: 228 20% 8% / 0.62;
+    --glass-bg-strong: 228 22% 7% / 0.86;
+    --glass-border: 225 30% 85% / 0.08;
+    --glass-highlight: 225 40% 96% / 0.05;
 
-    --ambient-a: 38 70% 45% / 0.14;
-    --ambient-b: 225 70% 50% / 0.14;
-    --ambient-c: 175 60% 40% / 0.08;
+    --shadow-sm: 0 1px 2px hsl(230 50% 1% / 0.6);
+    --shadow-md: 0 8px 24px -8px hsl(230 50% 1% / 0.8), 0 2px 6px -2px hsl(230 50% 1% / 0.6);
+    --shadow-lg: 0 24px 56px -14px hsl(230 50% 1% / 0.9), 0 6px 16px -6px hsl(230 50% 1% / 0.65);
 
-    --sidebar-background: 222 24% 9%;
+    /* faint midnight glow, never colorful */
+    --ambient-a: 40 60% 40% / 0.08;
+    --ambient-b: 228 70% 42% / 0.10;
+    --ambient-c: 260 50% 40% / 0.05;
+
+    --sidebar-background: 228 30% 5%;
     --sidebar-foreground: 225 30% 92%;
     --sidebar-primary: 225 40% 97%;
-    --sidebar-primary-foreground: 222 24% 9%;
-    --sidebar-accent: 221 20% 17%;
+    --sidebar-primary-foreground: 228 32% 5%;
+    --sidebar-accent: 228 16% 12%;
     --sidebar-accent-foreground: 225 40% 97%;
-    --sidebar-border: 221 18% 18%;
+    --sidebar-border: 228 14% 13%;
     --sidebar-ring: 40 62% 64%;
   }
 }
