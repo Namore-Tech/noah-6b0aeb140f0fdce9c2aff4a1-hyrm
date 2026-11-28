@@ -1,0 +1,4 @@
+# Resolve dependencies compatible with the Solana platform-tools toolchain (cargo/rustc 1.84),
+# so `cargo build-sbf` and host-side tests share one lockfile.
+[resolver]
+incompatible-rust-versions = "fallback"

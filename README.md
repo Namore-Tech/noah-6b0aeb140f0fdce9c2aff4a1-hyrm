@@ -4,7 +4,7 @@
 
 BuildProof is a Solana-native project marketplace. Owners publish projects with deliverables and deadlines, builders join individually or as teams and submit proof of work, and owners review submissions and select winners. SOL rewards are escrowed and paid by a separately built Anchor program. **QuestPulse**, built into every project page, lets the community forecast project progress with free, off-chain votes. **x402** powers paid research and API resources for people and agents.
 
-Stack: React 19 · TypeScript · Vite · Tailwind + shadcn/ui · Lucide · Solana wallet adapter · Anchor 0.30 client · x402 V2 SDKs · Express API.
+Stack: React 19 · TypeScript · Vite · Tailwind + shadcn/ui · Framer Motion · Lucide · Solana wallet adapter · Anchor 0.31 program + client · x402 V2 SDKs · Express API.
 
 ## Quick start
 
@@ -19,7 +19,9 @@ VITE_API_URL= npm run dev
 npm run dev:all             # Vite on :5173 + API on :8787 (set VITE_API_URL=http://localhost:8787)
 ```
 
-Other scripts: `npm run build` · `npm run typecheck` · `npm test` · `npm run start:api` · `node scripts/generate-reference-idl.mjs`.
+Other scripts: `npm run build` · `npm run typecheck` · `npm test` · `npm run start:api` · `npm run contracts:build` · `npm run contracts:test`.
+
+The Anchor program, its tests and Devnet deployment steps are in [`contracts/README.md`](contracts/README.md).
 
 ### Modes
 
@@ -40,7 +42,7 @@ On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, an
 3. Open **Demo → Omar** and vote in **QuestPulse**. The tally updates and no wallet prompt appears; switching your vote is allowed until close.
 4. Open **Demo → Amara (owner)**. Create a forecast (try **Draft** from a milestone), close voting, then resolve it with evidence.
 5. **Submissions → Run review assistant** on the Anchor Audit project (as Kenji) to show the missing-deliverables rubric.
-6. Switch to **your wallet**, publish a project, open **Funding**, then create and fund the escrow on devnet. The confirmed signature links to the explorer, and the lane turns "verified".
+6. Switch to **your wallet**, publish a project, open **Funding**, then create and fund the escrow on devnet. The confirmed signature links to the explorer, and the escrow lane turns "verified". A second wallet joins and submits on-chain, you select it as winner, and it claims.
 7. **Agents → Paid Research.** See the price before paying, the limits, approval, wallet signature and settlement tx; the receipt appears in the **Ledger**.
 
 ## Implemented features
@@ -56,21 +58,26 @@ On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, an
 - **x402:** a V2 `exact` scheme on Solana devnet via the official SDKs. The catalog shows prices before payment. The paid endpoints are a project analysis report and marketplace research. The flow includes verification, settlement, receipts, at-most-once fulfillment, fail-closed behavior, failure and pending states, and an approval dialog with per-request and session limits.
 - **Agents:** **Project Scout** (skill/time/slot scoring with explanations), **Submission Review Assistant** (deliverable coverage rubric; owner decides), **Milestone Assistant** (measurable milestones plus forecast questions and criteria), and the **Paid Research Agent** (x402, user-approved limits, report of resources used). The first three are rule-based and labeled as such. An optional LLM narrative is added to paid analysis reports when `ANTHROPIC_API_KEY` is set server-side.
 - **Ledger:** on-chain tx log kept separate from x402 receipts.
-- **Design and accessibility:** responsive layout (sidebar on desktop, bottom nav on mobile), skip link, visible focus, reduced-motion support, loading, empty and error states.
+- **Design:** a light glassmorphism theme as the primary experience, plus a designed dark theme with a toggle. The system theme is used by default, the choice persists, and it's applied before first paint so there's no flash. Design tokens for color, glass, borders, shadows, radius and motion live in `src/index.css` and `tailwind.config.js`. Motion is subtle (page transitions, card lift, dialogs, tabs, votes) and respects `prefers-reduced-motion`. In-app confirm and prompt dialogs replace the browser's own.
+- **Accessibility and responsiveness:** responsive layout (collapsing sidebar on desktop, bottom nav on mobile), skip link, visible focus, aria labels, and loading, empty and error states.
+- **Anchor program** (`contracts/`): `create_request`, `fund_request`, `submit_work`, `revise_submission`, `select_winner`, `claim_reward`, `cancel_request`. It uses a program-owned escrow PDA, verified funding, a review window before cancellation, and 7 events. It builds to SBF and is ready to deploy to Devnet.
 
 ## Testing
 
-`npm test` runs 28 tests:
+`npm test` runs 33 tests:
 - `tests/domain.test.ts`: participation (duplicates, capacity, approvals, teams, invites, leaving), submissions, forecast create/vote/duplicate/lock/close/resolve, vote privacy, atomic failures, labeled seed, agents.
 - `tests/server.test.ts`: wallet sign-in (forged signature and nonce replay rejected), command auth and HTTP errors, API vote duplicate prevention, x402 not-configured → 503, duplicate payment → 409, malformed header → 400.
 - `tests/x402-flow.test.ts`: against a mock facilitator: 402 requirements (USDC devnet amount, payTo, network), verify → fulfill → settle → receipt, reuse rejected, settlement failure withholds content, 404 not charged.
 - `tests/questpulse-offchain.test.ts`: vote code paths import no Solana/Anchor code.
+- `tests/onchain-client.test.ts`: the app's own transaction builders against the **compiled program** in LiteSVM. It runs the full demo flow with exact balance checks, plus unauthorized, duplicate, refund and UTF-8 cases. It's skipped until `contracts/target/deploy/buildproof.so` is built.
+
+`npm run contracts:test` runs the program's 9 integration test suites (solana-program-test). Run them again against the compiled binary with `SBF_OUT_DIR=contracts/target/deploy`.
 
 ## External configuration you must provide
 
 | What | Why | Where |
 |---|---|---|
-| Deployed Anchor program ID + its IDL | On-chain escrow | `VITE_BUILDPROOF_PROGRAM_ID`; replace `src/lib/solana/idl/buildproof.json` (see [docs/SOLANA_X402.md](docs/SOLANA_X402.md)) |
+| Your program keypair + a Devnet deploy (~2.4 SOL) | On-chain escrow | [`contracts/README.md`](contracts/README.md#deploy-to-devnet), then set `VITE_BUILDPROOF_PROGRAM_ID` |
 | x402 recipient address (with devnet USDC ATA) | Enable paid resources | `X402_PAY_TO` |
 | x402 facilitator supporting Solana devnet `exact` | Verify/settle payments | `X402_FACILITATOR_URL` (default x402.org) |
 | Devnet SOL + devnet USDC in test wallets | Fees, escrow, x402 payments | faucets |
@@ -80,7 +87,7 @@ On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, an
 
 ## Known limits
 
-- The bundled IDL is a reference interface. On-chain calls work once it matches your deployed program.
+- The program hasn't been deployed to Devnet from here, because this sandbox can't reach Devnet. It's verified by native tests, by tests against the compiled `.so`, and by the frontend-client test in LiteSVM.
 - API sessions are in memory, so users sign in again after an API restart.
 - The Supabase store is a single JSON document, which suits a hackathon but should be normalized for production.
 - Scout, Review and Milestone assistants are heuristics, not LLMs, and the UI says so.

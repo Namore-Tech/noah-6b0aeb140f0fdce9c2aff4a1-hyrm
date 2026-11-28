@@ -15,22 +15,22 @@ export default function Ledger() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-3xl font-bold">Ledger</h1>
-        <p className="mt-1 max-w-2xl text-muted-foreground">Two kinds of money movement, kept apart. Solana program transactions move escrow. x402 receipts are payments for HTTP resources and never count as escrow funding.</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ledger</h1>
+        <p className="mt-1 max-w-2xl text-muted-foreground">Escrow transactions and x402 receipts, kept apart. x402 never funds escrow.</p>
       </div>
 
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-xl font-bold">Solana program transactions</h2>
+          <h2 className="text-lg font-semibold">Solana program transactions</h2>
           <ProvenanceBadge kind="onchain" />
         </div>
-        <p className="mb-3 text-sm text-muted-foreground">Signatures sent through BuildProof. Open each one in the explorer to check its outcome; project pages read escrow state from the chain.</p>
+        
         {txs.length === 0 ? (
           <EmptyState icon={ScrollText} title="No on-chain transactions yet">
             Create and fund escrow from a project's Funding tab.
           </EmptyState>
         ) : (
-          <div className="overflow-x-auto rounded-xl border">
+          <div className="glass overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">
@@ -65,7 +65,7 @@ export default function Ledger() {
 
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-xl font-bold">Your x402 receipts</h2>
+          <h2 className="text-lg font-semibold">Your x402 receipts</h2>
           <ProvenanceBadge kind="x402" />
         </div>
         {mode === "demo" ? (
@@ -75,7 +75,7 @@ export default function Ledger() {
         ) : receipts.length === 0 ? (
           <EmptyState icon={ScrollText} title="No paid resources yet" action={<Link to="/agents" className="text-sm underline underline-offset-4">Open the research agent</Link>} />
         ) : (
-          <div className="overflow-x-auto rounded-xl border">
+          <div className="glass overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">

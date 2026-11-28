@@ -33,10 +33,10 @@ export function SubmissionsSection({ project, state }: { project: Project; state
     <section aria-labelledby="subs-title" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="subs-title" className="text-xl font-bold">
+          <h2 id="subs-title" className="text-lg font-semibold">
             Submissions
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">Work and proof submitted against this project's deliverables. The owner reviews and selects the winner.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Proof of work against the deliverables.</p>
         </div>
         {canSubmit && (
           <Button onClick={() => setOpen(true)} className="gap-1.5">
@@ -69,12 +69,12 @@ function SubmissionCard({ s, project, state, isOwner }: { s: Submission; project
   const st = S_STATUS[s.status];
 
   return (
-    <article className="rounded-xl border bg-card p-5">
+    <article className="glass rounded-2xl p-5">
       <div className="flex flex-wrap items-start gap-3">
         <PersonAvatar profile={who} size={36} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-display text-base font-bold">{s.title}</h3>
+            <h3 className="text-base font-semibold">{s.title}</h3>
             <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", st.cls)}>
               {s.status === "winner" && <Trophy className="mr-1 inline h-3 w-3" />}
               {st.label}
@@ -89,7 +89,7 @@ function SubmissionCard({ s, project, state, isOwner }: { s: Submission; project
       <p className="mt-3 whitespace-pre-line text-sm">{s.description}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {s.deliverableIds.map((id) => (
-          <span key={id} className="rounded bg-secondary px-2 py-0.5 text-xs">
+          <span key={id} className="chip">
             {project.deliverables.find((d) => d.id === id)?.title ?? "Unknown deliverable"}
           </span>
         ))}
@@ -109,7 +109,7 @@ function SubmissionCard({ s, project, state, isOwner }: { s: Submission; project
         ))}
         {s.onchainTx && <TxLink sig={s.onchainTx}>On-chain proof</TxLink>}
       </div>
-      {s.reviewNote && !isOwner && <p className="mt-3 rounded-md bg-secondary p-2.5 text-sm">Owner's note: {s.reviewNote}</p>}
+      {s.reviewNote && !isOwner && <p className="mt-3 rounded-xl bg-foreground/[0.04] p-3 text-sm">Owner's note: {s.reviewNote}</p>}
 
       {isOwner && (
         <div className="mt-4 space-y-3 border-t pt-4">
@@ -149,7 +149,7 @@ function RubricView({ rubric }: { rubric: ReviewRubric }) {
     <div className="rounded-lg border bg-secondary/40 p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-medium">{rubric.summary}</p>
-        <span className="font-display text-lg font-bold">{rubric.coverageScore}% coverage</span>
+        <span className="text-base font-semibold">{rubric.coverageScore}% coverage</span>
       </div>
       <ul className="mt-3 space-y-2">
         {rubric.items.map((i) => (
@@ -202,7 +202,7 @@ function SubmitDialog({ open, onOpenChange, project }: { open: boolean; onOpenCh
           }}
         >
           <DialogHeader>
-            <DialogTitle className="font-display">Submit work</DialogTitle>
+            <DialogTitle>Submit work</DialogTitle>
             <DialogDescription>Explain what you built and link the proof. The owner sees which deliverables you claim to cover.</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">

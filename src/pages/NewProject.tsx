@@ -57,7 +57,7 @@ export default function NewProject() {
   if (!actorId)
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <h1 className="text-3xl font-bold">Publish a project</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-2 text-muted-foreground">Connect your wallet to publish. Your wallet address becomes the project owner, and only it can manage on-chain escrow.</p>
         <Button className="mt-6" onClick={() => setVisible(true)}>
           Connect wallet
@@ -67,7 +67,7 @@ export default function NewProject() {
   if (!me)
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <h1 className="text-3xl font-bold">Create your profile first</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your profile first</h1>
         <p className="mt-2 text-muted-foreground">Builders see who owns a project before they join.</p>
         <Button className="mt-6" onClick={() => setProfileOpen(true)}>
           Create profile
@@ -111,7 +111,7 @@ export default function NewProject() {
   return (
     <form onSubmit={submit} className="mx-auto max-w-3xl space-y-10">
       <div>
-        <h1 className="text-3xl font-bold">Publish a project</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-1 text-muted-foreground">Clear deliverables and milestones help builders commit, and give the community something concrete to forecast.</p>
       </div>
 
@@ -136,7 +136,7 @@ export default function NewProject() {
       <Group title="Deliverables">
         <div className="space-y-3">
           {deliverables.map((d, i) => (
-            <div key={i} className="rounded-lg border p-3">
+            <div key={i} className="rounded-xl border border-foreground/10 p-3">
               <div className="flex gap-2">
                 <Input aria-label={`Deliverable ${i + 1} title`} placeholder={`Deliverable ${i + 1}`} value={d.title} onChange={(e) => setDeliverables((ds) => ds.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} required={i === 0} minLength={3} />
                 <Button type="button" variant="ghost" size="icon" aria-label="Remove deliverable" disabled={deliverables.length === 1} onClick={() => setDeliverables((ds) => ds.filter((_, j) => j !== i))}>
@@ -187,14 +187,14 @@ export default function NewProject() {
       </Group>
 
       <Group title="Milestones">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-foreground/15 p-3 text-sm">
           <span className="text-muted-foreground">The Milestone Assistant spreads your deliverables evenly up to the deadline (template-based). Edit the drafts before publishing.</span>
           <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={draft} disabled={!deliverables.some((d) => d.title.trim())}>
             <Wand2 className="h-4 w-4" /> Draft milestones
           </Button>
         </div>
         {milestones.map((m, i) => (
-          <div key={i} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[1fr_160px_auto]">
+          <div key={i} className="grid gap-2 rounded-xl border border-foreground/10 p-3 sm:grid-cols-[1fr_160px_auto]">
             <Input aria-label="Milestone title" value={m.title} onChange={(e) => setMilestones((ms) => ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder="Milestone title" />
             <Input aria-label="Due date" type="date" max={f.deadline} value={m.dueDate} onChange={(e) => setMilestones((ms) => ms.map((x, j) => (j === i ? { ...x, dueDate: e.target.value } : x)))} />
             <Button type="button" variant="ghost" size="icon" aria-label="Remove milestone" onClick={() => setMilestones((ms) => ms.filter((_, j) => j !== i))}>
@@ -247,7 +247,7 @@ export default function NewProject() {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-2 font-display text-xl font-bold">{title}</legend>
+      <legend className="mb-2 text-lg font-semibold">{title}</legend>
       {children}
     </fieldset>
   );

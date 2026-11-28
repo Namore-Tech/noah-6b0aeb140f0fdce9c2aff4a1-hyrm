@@ -8,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useData } from "@/lib/data/DataProvider";
-import { EmptyState, Lane, PersonAvatar, PersonName, ProvenanceBadge, StatusPill } from "@/components/bp/primitives";
+import { EmptyState, InfoTip, Lane, PersonAvatar, PersonName, ProjectGlyph, ProvenanceBadge, StatusPill } from "@/components/bp/primitives";
+import { useConfirm } from "@/components/bp/ConfirmDialog";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { TeamSection } from "@/components/bp/project/TeamSection";
 import { QuestPulseSection, ForecastCard } from "@/components/bp/project/QuestPulse";
 import { OnchainPanel, useOnchainProject } from "@/components/bp/project/OnchainPanel";
@@ -59,7 +61,7 @@ export default function ProjectDetail() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <TabsList className="h-auto w-max gap-1 bg-transparent p-0">
+          <TabsList className="glass h-auto w-max gap-0.5 p-1">
             {(
               [
                 ["overview", "Overview"],
@@ -71,7 +73,7 @@ export default function ProjectDetail() {
                 ["activity", "Activity"],
               ] as const
             ).map(([v, l]) => (
-              <TabsTrigger key={v} value={v} className="rounded-full border border-transparent px-4 py-1.5 data-[state=active]:border-border data-[state=active]:bg-card data-[state=active]:shadow-none">
+              <TabsTrigger key={v} value={v} className="px-4">
                 {l}
               </TabsTrigger>
             ))}
@@ -115,6 +117,7 @@ const NEXT_STATUS: Record<ProjectStatus, { to: ProjectStatus; label: string }[]>
 
 function Header({ project, state, onTab }: { project: Project; state: PublicState; onTab: (t: string) => void }) {
   const { actorId, me, run } = useData();
+  const { confirm } = useConfirm();
   const [joinOpen, setJoinOpen] = useState(false);
   const owner = profileById(state, project.ownerId);
   const mine = myMembership(state, project.id, actorId);
@@ -135,8 +138,9 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
             <DropdownMenuItem
               key={s.to}
               className={s.to === "cancelled" ? "text-destructive" : ""}
-              onClick={() => {
-                if (s.to !== "cancelled" || window.confirm("Cancel this project in the app? Escrowed SOL is refunded only by cancelling on-chain in the Funding tab.")) run("setProjectStatus", { projectId: project.id, status: s.to }, { success: "Status updated" });
+              onClick={async () => {
+                if (s.to === "cancelled" && !(await confirm({ title: "Cancel this project?", description: "This changes the app status. Escrowed SOL is refunded only by cancelling on-chain in Funding.", confirmLabel: "Cancel project", destructive: true }))) return;
+                run("setProjectStatus", { projectId: project.id, status: s.to }, { success: "Status updated" });
               }}
             >
               {s.label}
@@ -147,7 +151,7 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
     ) : null;
   } else if (mine?.status === "active") {
     participation = (
-      <Button variant="ghost" className="gap-1.5 text-muted-foreground" onClick={() => window.confirm("Leave this project?") && run("leaveProject", { projectId: project.id }, { success: "You left the project" })}>
+      <Button variant="ghost" className="gap-1.5 text-muted-foreground" onClick={async () => (await confirm({ title: "Leave this project?", confirmLabel: "Leave", destructive: true })) && run("leaveProject", { projectId: project.id }, { success: "You left the project" })}>
         <LogOut className="h-4 w-4" /> Leave
       </Button>
     );
@@ -176,34 +180,38 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
   }
 
   return (
-    <header className="grid gap-6 lg:grid-cols-[1fr_auto]">
-      <div className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+    <header className="glass flex flex-col gap-5 rounded-2xl p-5 sm:p-6 lg:flex-row lg:items-start">
+      <ProjectGlyph category={project.category} title={project.title} size={56} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <StatusPill status={project.status} />
-          <span className="text-sm text-muted-foreground">{project.category}</span>
-          <span className="text-sm text-muted-foreground">· {project.participation === "open" ? "Open participation" : "Approval required"}</span>
-          {project.isDemo && <ProvenanceBadge kind="demo">Demo project</ProvenanceBadge>}
+          <span className="chip text-muted-foreground">{project.category}</span>
+          <span className="chip text-muted-foreground">{project.participation === "open" ? "Open to join" : "Approval required"}</span>
+          {project.isDemo && <ProvenanceBadge kind="demo" />}
         </div>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{project.title}</h1>
-        <p className="mt-2 max-w-3xl text-lg text-muted-foreground">{project.summary}</p>
+        <h1 className="mt-2.5 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{project.title}</h1>
+        <p className="mt-1.5 max-w-2xl text-muted-foreground">{project.summary}</p>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span className="flex items-center gap-2">
-            <PersonAvatar profile={owner} size={26} />
-            <span>
-              <span className="text-muted-foreground">Owner </span>
-              <PersonName profile={owner} fallbackId={project.ownerId} />
-            </span>
+            <PersonAvatar profile={owner} size={24} />
+            <PersonName profile={owner} fallbackId={project.ownerId} />
           </span>
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <CalendarClock className="h-4 w-4" /> Deadline {fmtDate(project.deadline)} ({deadlineLabel(project.deadline)})
-          </span>
-          <span className="text-muted-foreground">Created {fmtDate(project.createdAt)}</span>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex cursor-default items-center gap-1.5 text-muted-foreground">
+                <CalendarClock className="h-4 w-4" /> {deadlineLabel(project.deadline)}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              Deadline {fmtDate(project.deadline)} · created {fmtDate(project.createdAt)}
+            </TooltipContent>
+          </Tooltip>
           <button className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground" onClick={() => onTab("team")}>
-            <Users className="h-4 w-4" /> {participantCount(state, project.id)}/{project.maxParticipants} builders
+            <Users className="h-4 w-4" /> {participantCount(state, project.id)}/{project.maxParticipants}
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap items-start gap-2 lg:justify-end">
+      <div className="flex flex-wrap items-center gap-2 lg:justify-end">
         {me && !isOwner && (
           <Button variant="outline" size="icon" aria-label={following ? "Unfollow project" : "Follow project"} title={following ? "Unfollow" : "Follow"} onClick={() => run("follow", { projectId: project.id, follow: !following }, { success: following ? "Unfollowed" : "Following project" })}>
             {following ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
@@ -233,7 +241,7 @@ function JoinDialog({ open, onOpenChange, project }: { open: boolean; onOpenChan
           }}
         >
           <DialogHeader>
-            <DialogTitle className="font-display">{restricted ? "Request to join" : "Join project"}</DialogTitle>
+            <DialogTitle>{restricted ? "Request to join" : "Join project"}</DialogTitle>
             <DialogDescription>{restricted ? "The owner reviews requests before you can participate." : "You'll join as a builder and can form or join a team afterwards."}</DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
@@ -286,7 +294,7 @@ function ProofStrip({ project, state, onTab }: { project: Project; state: Public
             : "Account not found";
 
   return (
-    <div className="grid gap-6 rounded-xl border bg-card p-5 md:grid-cols-3">
+    <div className="glass grid gap-6 rounded-2xl p-5 md:grid-cols-3">
       <button className="w-full min-w-0 rounded-lg text-left" onClick={() => onTab("milestones")}>
         <Lane label="Built" value={progress} tone="built" provenance="offchain" detail={project.milestones.length ? `${done} of ${project.milestones.length} milestones done` : "No milestones defined"} />
       </button>
@@ -310,49 +318,59 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
   const members = activeMembersOf(state, project.id);
   const teams = teamsOf(state, project.id);
   const openForecast = forecastsOf(state, project.id).find((f) => f.status === "open");
+  const subs = submissionsOf(state, project.id);
   const links = [
     { href: project.links.github, label: "GitHub", icon: Github },
     { href: project.links.site, label: "Website", icon: Globe },
     { href: project.links.demo, label: "Demo", icon: MonitorPlay },
-    { href: project.links.docs, label: "Documentation", icon: BookOpen },
+    { href: project.links.docs, label: "Docs", icon: BookOpen },
   ].filter((l) => l.href);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
-      <div className="space-y-8">
-        <section>
-          <h2 className="mb-2 text-xl font-bold">About</h2>
-          <p className="max-w-prose whitespace-pre-line leading-relaxed">{project.description}</p>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-6">
+        <section className="glass rounded-2xl p-5 sm:p-6">
+          <h2 className="mb-2 text-base font-semibold">About</h2>
+          <p className="max-w-prose whitespace-pre-line leading-relaxed text-foreground/90">{project.description}</p>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+              <h3 className="label mb-1">Problem</h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">{project.problem}</p>
+            </div>
+            <div>
+              <h3 className="label mb-1">Goals</h3>
+              <ul className="space-y-1 text-sm">
+                {project.goals.map((g) => (
+                  <li key={g} className="flex gap-2">
+                    <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden /> {g}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
-        <section>
-          <h2 className="mb-2 text-xl font-bold">Problem</h2>
-          <p className="max-w-prose leading-relaxed text-muted-foreground">{project.problem}</p>
-        </section>
-        <section>
-          <h2 className="mb-2 text-xl font-bold">Goals</h2>
-          <ul className="max-w-prose space-y-1.5">
-            {project.goals.map((g) => (
-              <li key={g} className="flex gap-2">
-                <Target className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> {g}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2 className="mb-3 text-xl font-bold">Deliverables</h2>
-          <ol className="divide-y rounded-xl border">
+
+        <section className="glass rounded-2xl p-5 sm:p-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold">Deliverables</h2>
+            <span className="label">
+              {project.deliverables.filter((d) => subs.some((s) => s.deliverableIds.includes(d.id) && s.status !== "rejected")).length}/{project.deliverables.length} submitted
+            </span>
+          </div>
+          <ol className="space-y-2">
             {project.deliverables.map((d, i) => {
-              const covered = submissionsOf(state, project.id).some((s) => s.deliverableIds.includes(d.id) && s.status !== "rejected");
+              const covered = subs.some((s) => s.deliverableIds.includes(d.id) && s.status !== "rejected");
               return (
-                <li key={d.id} className="flex gap-4 p-4">
-                  <span className="font-display text-lg font-bold text-muted-foreground">{i + 1}</span>
+                <li key={d.id} className="flex items-start gap-3 rounded-xl bg-foreground/[0.03] p-3">
+                  <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${covered ? "bg-ok/15 text-ok" : "bg-foreground/[0.06] text-muted-foreground"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">
-                      {d.title} <span className="text-xs font-normal text-muted-foreground">{d.required ? "Required" : "Optional"}</span>
+                    <p className="text-sm font-medium">
+                      {d.title}
+                      {!d.required && <span className="ml-1.5 text-xs font-normal text-muted-foreground">optional</span>}
                     </p>
-                    {d.description && <p className="text-sm text-muted-foreground">{d.description}</p>}
+                    {d.description && <p className="line-clamp-2 text-xs text-muted-foreground">{d.description}</p>}
                   </div>
-                  <span className={covered ? "text-xs text-ok" : "text-xs text-muted-foreground"}>{covered ? "Submitted" : "Not yet submitted"}</span>
+                  {covered && <span className="text-xs text-ok">Submitted</span>}
                 </li>
               );
             })}
@@ -360,66 +378,56 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
         </section>
       </div>
 
-      <aside className="space-y-8">
-        <section>
-          <h2 className="mb-2 text-base font-bold">Required skills</h2>
-          <div className="flex flex-wrap gap-1.5">
-            {project.skills.map((s) => (
-              <span key={s} className="rounded-md bg-secondary px-2 py-1 text-sm">
-                {s}
-              </span>
-            ))}
-          </div>
-        </section>
-        <section>
-          <h2 className="mb-2 text-base font-bold">Links</h2>
-          {links.length ? (
-            <ul className="space-y-1.5 text-sm">
-              {links.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:underline underline-offset-4">
-                    <l.icon className="h-4 w-4 text-muted-foreground" /> {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">No links added yet.</p>
-          )}
-        </section>
-        <section>
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-base font-bold">Who's involved</h2>
-            <button className="text-sm text-muted-foreground hover:text-foreground" onClick={() => onTab("team")}>
-              Full team
+      <aside className="space-y-6">
+        <section className="glass rounded-2xl p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Team</h2>
+            <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => onTab("team")}>
+              View all
             </button>
           </div>
           <ul className="space-y-2.5">
-            {members.slice(0, 6).map((m) => {
+            {members.slice(0, 5).map((m) => {
               const p = profileById(state, m.profileId);
               const team = teams.find((t) => t.id === m.teamId);
               return (
-                <li key={m.id} className="flex gap-3">
-                  <PersonAvatar profile={p} size={32} />
+                <li key={m.id} className="flex items-center gap-2.5">
+                  <PersonAvatar profile={p} size={30} />
                   <div className="min-w-0 text-sm">
-                    <PersonName profile={p} fallbackId={m.profileId} />{" "}
-                    <span className="text-xs text-muted-foreground">
-                      {m.role === "owner" ? "Owner" : m.role === "lead" ? `Lead, ${team?.name}` : team ? `${m.role}, ${team.name}` : m.role}
-                    </span>
-                    <p className="line-clamp-1 text-xs text-muted-foreground">{m.contribution || "Contribution not described"}</p>
+                    <div className="truncate">
+                      <PersonName profile={p} fallbackId={m.profileId} />
+                    </div>
+                    <p className="truncate text-xs text-muted-foreground">{m.role === "owner" ? "Owner" : m.role === "lead" ? `Lead · ${team?.name}` : team ? `${m.role} · ${team.name}` : m.role}</p>
                   </div>
                 </li>
               );
             })}
-            {members.length > 6 && <li className="text-sm text-muted-foreground">and {members.length - 6} more</li>}
+            {members.length > 5 && <li className="text-xs text-muted-foreground">+{members.length - 5} more</li>}
           </ul>
         </section>
-        {openForecast && (
-          <section>
-            <h2 className="mb-2 text-base font-bold">Open forecast</h2>
-            <ForecastCard forecast={openForecast} project={project} state={state} compact />
-          </section>
-        )}
+        {openForecast && <ForecastCard forecast={openForecast} project={project} state={state} compact />}
+        <section className="glass rounded-2xl p-5">
+          <h2 className="mb-2 text-sm font-semibold">Skills</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {project.skills.map((s) => (
+              <span key={s} className="chip">
+                {s}
+              </span>
+            ))}
+          </div>
+          {links.length > 0 && (
+            <>
+              <h2 className="mb-2 mt-5 text-sm font-semibold">Links</h2>
+              <div className="flex flex-wrap gap-1.5">
+                {links.map((l) => (
+                  <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="chip transition-colors hover:bg-foreground/[0.1]">
+                    <l.icon className="h-3.5 w-3.5" /> {l.label}
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
       </aside>
     </div>
   );

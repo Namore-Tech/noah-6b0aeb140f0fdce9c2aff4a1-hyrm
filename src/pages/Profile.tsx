@@ -35,7 +35,7 @@ export default function ProfilePage() {
         <PersonAvatar profile={profile} size={88} link={false} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold">{profile.displayName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{profile.displayName}</h1>
             {profile.isDemo && <ProvenanceBadge kind="demo">Demo persona</ProvenanceBadge>}
           </div>
           <p className="text-muted-foreground">
@@ -50,7 +50,7 @@ export default function ProfilePage() {
           {profile.bio && <p className="mt-3 max-w-prose">{profile.bio}</p>}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {profile.skills.map((s) => (
-              <span key={s} className="rounded-md bg-secondary px-2 py-0.5 text-sm">
+              <span key={s} className="chip">
                 {s}
               </span>
             ))}
@@ -77,11 +77,11 @@ export default function ProfilePage() {
 
       <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
         <section>
-          <h2 className="mb-3 text-xl font-bold">Projects</h2>
+          <h2 className="mb-3 text-lg font-semibold">Projects</h2>
           {memberships.length === 0 ? (
             <p className="text-sm text-muted-foreground">Not participating in any project yet.</p>
           ) : (
-            <ul className="divide-y rounded-xl border">
+            <ul className="glass divide-y divide-foreground/[0.06] rounded-2xl">
               {memberships.map((m) => {
                 const p = projectById(state, m.projectId);
                 if (!p) return null;
@@ -89,7 +89,7 @@ export default function ProfilePage() {
                 return (
                   <li key={m.id} className="p-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link to={`/projects/${p.id}`} className="font-display font-bold hover:underline underline-offset-4">
+                      <Link to={`/projects/${p.id}`} className="font-semibold hover:underline underline-offset-4">
                         {p.title}
                       </Link>
                       <StatusPill status={p.status} />
@@ -107,7 +107,7 @@ export default function ProfilePage() {
         </section>
         <aside className="space-y-8">
           <section>
-            <h2 className="mb-3 text-base font-bold">Submissions</h2>
+            <h2 className="mb-3 text-sm font-semibold">Submissions</h2>
             {submissions.length === 0 ? (
               <p className="text-sm text-muted-foreground">No submissions yet.</p>
             ) : (
@@ -126,7 +126,7 @@ export default function ProfilePage() {
             {wins.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Winner selections are recorded in the app. On-chain payouts are shown on each project's Funding tab.</p>}
           </section>
           <section>
-            <h2 className="mb-3 text-base font-bold">Milestone credits</h2>
+            <h2 className="mb-3 text-sm font-semibold">Milestone credits</h2>
             {milestoneCredits.length === 0 ? (
               <p className="text-sm text-muted-foreground">None yet.</p>
             ) : (

@@ -57,8 +57,10 @@ export interface ProjectLinks {
 /** References to the on-chain account. The state itself is always read from chain. */
 export interface OnchainRef {
   programId: string;
+  /** Request PDA: ["request", requester, request_id] */
   projectPda: string;
-  projectKeyHex: string;
+  /** u64 request id (decimal string) derived from the project id */
+  requestId: string;
   initTx?: string;
 }
 
@@ -231,13 +233,7 @@ export interface X402Receipt {
 
 // ---------- On-chain tx log (a record of attempts, not state) ----------
 
-export type OnchainTxKind =
-  | "initialize_project"
-  | "fund_project"
-  | "submit_work"
-  | "select_winner"
-  | "claim_reward"
-  | "cancel_project";
+export type OnchainTxKind = "create_request" | "fund_request" | "submit_work" | "select_winner" | "claim_reward" | "cancel_request";
 
 export interface OnchainTxRecord {
   id: ID;

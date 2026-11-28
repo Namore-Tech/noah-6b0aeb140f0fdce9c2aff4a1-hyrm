@@ -19,7 +19,7 @@ Profile ─┬─< Membership >─┬─ Project ─┬─< Deliverable (embedde
          │                            ├─< Submission (submitterId, teamId?, deliverableIds)
          │                            ├─< Forecast ─< Vote (voterId → Profile; unique per forecast+voter)
          │                            ├─< OnchainTxRecord (log of signatures; state read from chain)
-         │                            └─  onchain?: { programId, projectPda, projectKeyHex, initTx }
+         │                            └─  onchain?: { programId, projectPda (request PDA), requestId, initTx }
          ├─< Follow
          └─< X402Receipt (userId / payer)
 Activity (projectId?, actorId)

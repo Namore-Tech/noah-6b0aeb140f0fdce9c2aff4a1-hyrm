@@ -8,6 +8,8 @@ import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { SOLANA_RPC_URL } from '@/lib/config';
 import { DataProvider } from '@/lib/data/DataProvider';
 import { AppShell } from '@/components/bp/AppShell';
+import { ThemeProvider } from '@/lib/theme';
+import { ConfirmProvider } from '@/components/bp/ConfirmDialog';
 import NotFound from './pages/NotFound';
 import Index from './pages/Index';
 import Projects from './pages/Projects';
@@ -27,11 +29,13 @@ const App = () => {
     const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
 
     return (
+        <ThemeProvider>
         <ConnectionProvider endpoint={endpoint}>
             <WalletProvider wallets={wallets} autoConnect>
                 <WalletModalProvider>
                     <DataProvider>
                         <TooltipProvider delayDuration={200}>
+                            <ConfirmProvider>
                             <AppShell>
                                 <Routes>
                                     <Route path="/" element={<Index />} />
@@ -44,12 +48,14 @@ const App = () => {
                                     <Route path="*" element={<NotFound />} />
                                 </Routes>
                             </AppShell>
+                            </ConfirmProvider>
                         </TooltipProvider>
                         <Toaster />
                     </DataProvider>
                 </WalletModalProvider>
             </WalletProvider>
         </ConnectionProvider>
+        </ThemeProvider>
     );
 };
 

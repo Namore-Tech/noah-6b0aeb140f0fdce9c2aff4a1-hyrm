@@ -13,11 +13,12 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque"', '"IBM Plex Sans"', "system-ui", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+        sans: ['"Geist"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ['"Geist"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ['"Geist Mono"', "ui-monospace", "monospace"],
       },
       colors: {
+        gold: { DEFAULT: "hsl(var(--gold))", soft: "hsl(var(--gold-soft))" },
         chain: "hsl(var(--chain))",
         pulse: "hsl(var(--pulse))",
         x402: "hsl(var(--x402))",
@@ -67,10 +68,19 @@ export default {
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius)",
+        "2xl": "var(--radius-lg)",
+        lg: "calc(var(--radius) - 4px)",
+        md: "var(--radius-sm)",
+        sm: "calc(var(--radius-sm) - 2px)",
       },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+      },
+      transitionTimingFunction: { smooth: "var(--ease)" },
+      transitionDuration: { fast: "160ms", base: "220ms", slow: "280ms" },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

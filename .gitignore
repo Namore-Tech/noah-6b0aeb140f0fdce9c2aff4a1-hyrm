@@ -30,3 +30,6 @@ cache
 .env.local
 data/*.json
 *.tmp
+contracts/target/
+contracts/tests-native/target/
+contracts/**/*-keypair.json

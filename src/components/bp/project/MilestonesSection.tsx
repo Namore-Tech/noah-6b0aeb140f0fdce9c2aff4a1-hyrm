@@ -28,10 +28,10 @@ export function MilestonesSection({ project, state }: { project: Project; state:
     <section aria-labelledby="ms-title" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="ms-title" className="text-xl font-bold">
+          <h2 id="ms-title" className="text-lg font-semibold">
             Milestones
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">Measurable checkpoints. The owner, moderators and team leads update their status.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Measurable checkpoints toward the deadline.</p>
         </div>
         {isMod && project.status !== "completed" && project.status !== "cancelled" && (
           <Button variant="outline" onClick={() => setAdding(true)} className="gap-1.5">
@@ -64,7 +64,7 @@ function MilestoneRow({ m, project, state, canUpdate, forecastCount, onStatus }:
       <Icon className={cn("absolute -left-[33px] top-0.5 h-5 w-5 bg-background", m.status === "done" ? "text-ok" : m.status === "in_progress" ? "text-x402" : "text-muted-foreground")} aria-hidden />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display font-bold">{m.title}</h3>
+          <h3 className="font-semibold">{m.title}</h3>
           <p className={cn("text-xs", overdue ? "text-destructive" : "text-muted-foreground")}>
             Due {fmtDate(m.dueDate)}
             {m.status === "done" && m.completedAt ? ` · completed ${fmtDate(m.completedAt)}` : overdue ? ` · ${Math.abs(d)}d overdue` : ""}
@@ -128,10 +128,10 @@ function AddMilestoneDialog({ open, onOpenChange, project }: { open: boolean; on
           }}
         >
           <DialogHeader>
-            <DialogTitle className="font-display">Add a milestone</DialogTitle>
+            <DialogTitle>Add a milestone</DialogTitle>
             <DialogDescription>Make it measurable: what will be publicly demonstrable, and by when?</DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg border border-dashed p-3">
+          <div className="rounded-xl border border-dashed border-foreground/15 p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm">
                 <span className="font-medium">Milestone Assistant</span>
@@ -148,7 +148,7 @@ function AddMilestoneDialog({ open, onOpenChange, project }: { open: boolean; on
                   <li key={i}>
                     <button
                       type="button"
-                      className="w-full rounded-md bg-secondary p-2.5 text-left text-sm hover:bg-accent"
+                      className="w-full rounded-xl bg-foreground/[0.04] p-3 text-left text-sm hover:bg-accent"
                       onClick={() => {
                         setTitle(d.title.slice(0, 120));
                         setDescription(d.description.slice(0, 600));

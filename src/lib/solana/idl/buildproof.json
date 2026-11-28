@@ -1,52 +1,62 @@
 {
-  "address": "11111111111111111111111111111111",
+  "address": "BZnkqhu8NXvw5a93PbTvPkGp1iLC9udCimmdhCuiC7HZ",
   "metadata": {
     "name": "buildproof",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "REFERENCE interface for the BuildProof escrow program. Replace with the real program IDL."
+    "description": "BuildProof: on-chain work requests, SOL reward escrow, winner payout"
   },
   "instructions": [
     {
-      "name": "initialize_project",
+      "name": "create_request",
+      "docs": [
+        "Create a work request. Large content (description, images, team bios) stays off-chain;",
+        "only short references are stored."
+      ],
       "discriminator": [
-        69,
-        126,
-        215,
-        37,
-        20,
-        60,
-        73,
-        235
+        219,
+        191,
+        93,
+        237,
+        18,
+        44,
+        42,
+        84
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "requester",
           "writable": true,
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
-          "name": "vault",
+          "name": "escrow",
           "writable": true
         },
         {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "project_key",
-          "type": {
-            "array": [
-              "u8",
-              32
-            ]
-          }
+          "name": "request_id",
+          "type": "u64"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "content_uri",
+          "type": "string"
+        },
+        {
+          "name": "metadata_uri",
+          "type": "string"
         },
         {
           "name": "reward_lamports",
@@ -59,45 +69,46 @@
       ]
     },
     {
-      "name": "fund_project",
+      "name": "fund_request",
+      "docs": [
+        "Move the full reward into the escrow PDA. Only the requester, only once, only while open."
+      ],
       "discriminator": [
-        129,
-        115,
-        149,
-        68,
-        159,
-        207,
-        33,
-        149
+        145,
+        125,
+        75,
+        220,
+        106,
+        114,
+        246,
+        19
       ],
       "accounts": [
         {
-          "name": "funder",
+          "name": "requester",
           "writable": true,
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
-          "name": "vault",
+          "name": "escrow",
           "writable": true
         },
         {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
-      "args": [
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
+      "args": []
     },
     {
       "name": "submit_work",
+      "docs": [
+        "Submit a deliverable reference. One submission account per builder per request",
+        "(use `revise_submission` to update it before the deadline)."
+      ],
       "discriminator": [
         158,
         80,
@@ -115,7 +126,7 @@
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
@@ -123,28 +134,57 @@
           "writable": true
         },
         {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "content_hash",
-          "type": {
-            "array": [
-              "u8",
-              32
-            ]
-          }
+          "name": "metadata_uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "revise_submission",
+      "docs": [
+        "Revise an existing submission's reference. Only the builder, only before the deadline,",
+        "only while no winner is selected."
+      ],
+      "discriminator": [
+        94,
+        0,
+        125,
+        113,
+        226,
+        149,
+        217,
+        241
+      ],
+      "accounts": [
+        {
+          "name": "builder",
+          "signer": true
         },
         {
-          "name": "uri",
+          "name": "request"
+        },
+        {
+          "name": "submission",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "metadata_uri",
           "type": "string"
         }
       ]
     },
     {
       "name": "select_winner",
+      "docs": [
+        "Requester picks the winning submission of a fully funded request."
+      ],
       "discriminator": [
         119,
         66,
@@ -157,26 +197,28 @@
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "requester",
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
-          "name": "submission"
+          "name": "submission",
+          "writable": true
+        },
+        {
+          "name": "escrow"
         }
       ],
-      "args": [
-        {
-          "name": "winner",
-          "type": "pubkey"
-        }
-      ]
+      "args": []
     },
     {
       "name": "claim_reward",
+      "docs": [
+        "The recorded winner withdraws the escrowed reward. Exactly once."
+      ],
       "discriminator": [
         149,
         95,
@@ -194,49 +236,46 @@
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
-          "name": "vault",
+          "name": "escrow",
           "writable": true
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
     },
     {
-      "name": "cancel_project",
+      "name": "cancel_request",
+      "docs": [
+        "Requester cancels and is refunded whatever is in escrow.",
+        "Allowed: Open; Funded with no submissions; Funded with submissions only after",
+        "deadline + REVIEW_WINDOW_SECS. Never after a winner is selected."
+      ],
       "discriminator": [
-        104,
-        149,
-        3,
-        136,
-        160,
-        3,
-        13,
-        132
+        65,
+        196,
+        177,
+        247,
+        83,
+        151,
+        33,
+        130
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "requester",
           "writable": true,
           "signer": true
         },
         {
-          "name": "project",
+          "name": "request",
           "writable": true
         },
         {
-          "name": "vault",
+          "name": "escrow",
           "writable": true
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -244,16 +283,29 @@
   ],
   "accounts": [
     {
-      "name": "Project",
+      "name": "Escrow",
       "discriminator": [
-        205,
-        168,
-        189,
-        202,
-        181,
-        247,
-        142,
-        19
+        31,
+        213,
+        123,
+        187,
+        186,
+        22,
+        218,
+        155
+      ]
+    },
+    {
+      "name": "Request",
+      "discriminator": [
+        125,
+        172,
+        150,
+        161,
+        162,
+        115,
+        39,
+        71
       ]
     },
     {
@@ -270,73 +322,252 @@
       ]
     }
   ],
+  "events": [
+    {
+      "discriminator": [
+        91,
+        56,
+        197,
+        156,
+        87,
+        157,
+        214,
+        67
+      ],
+      "name": "RequestCancelled"
+    },
+    {
+      "discriminator": [
+        102,
+        44,
+        0,
+        225,
+        163,
+        110,
+        167,
+        187
+      ],
+      "name": "RequestCreated"
+    },
+    {
+      "discriminator": [
+        56,
+        83,
+        64,
+        80,
+        154,
+        46,
+        57,
+        151
+      ],
+      "name": "RequestFunded"
+    },
+    {
+      "discriminator": [
+        49,
+        28,
+        87,
+        84,
+        158,
+        48,
+        229,
+        175
+      ],
+      "name": "RewardClaimed"
+    },
+    {
+      "discriminator": [
+        2,
+        134,
+        168,
+        204,
+        21,
+        243,
+        133,
+        91
+      ],
+      "name": "RewardRefunded"
+    },
+    {
+      "discriminator": [
+        245,
+        110,
+        152,
+        173,
+        193,
+        48,
+        133,
+        5
+      ],
+      "name": "WinnerSelected"
+    },
+    {
+      "discriminator": [
+        136,
+        185,
+        210,
+        174,
+        216,
+        140,
+        64,
+        125
+      ],
+      "name": "WorkSubmitted"
+    }
+  ],
   "errors": [
     {
       "code": 6000,
-      "name": "Unauthorized",
-      "msg": "Signer is not allowed to perform this action"
+      "name": "EmptyTitle",
+      "msg": "Title must not be empty"
     },
     {
       "code": 6001,
-      "name": "InvalidStatus",
-      "msg": "Project is not in a valid status for this action"
+      "name": "TitleTooLong",
+      "msg": "Title is too long"
     },
     {
       "code": 6002,
-      "name": "DeadlinePassed",
-      "msg": "The project deadline has passed"
+      "name": "EmptyUri",
+      "msg": "URI must not be empty"
     },
     {
       "code": 6003,
-      "name": "DeadlineNotReached",
-      "msg": "The deadline has not been reached"
+      "name": "UriTooLong",
+      "msg": "URI is too long"
     },
     {
       "code": 6004,
-      "name": "InsufficientFunding",
-      "msg": "Escrow is not fully funded"
+      "name": "RewardTooSmall",
+      "msg": "Reward is below the minimum"
     },
     {
       "code": 6005,
-      "name": "AlreadyClaimed",
-      "msg": "Reward already claimed"
+      "name": "DeadlineInPast",
+      "msg": "Deadline must be in the future"
     },
     {
       "code": 6006,
+      "name": "DeadlineTooFar",
+      "msg": "Deadline is too far in the future"
+    },
+    {
+      "code": 6007,
+      "name": "DeadlinePassed",
+      "msg": "The deadline has passed"
+    },
+    {
+      "code": 6008,
+      "name": "Unauthorized",
+      "msg": "Signer is not authorized for this action"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidStatus",
+      "msg": "Request is not in a valid status for this action"
+    },
+    {
+      "code": 6010,
+      "name": "FundingMismatch",
+      "msg": "Escrow transfer did not match the reward amount"
+    },
+    {
+      "code": 6011,
+      "name": "EscrowMismatch",
+      "msg": "Escrow account does not belong to this request"
+    },
+    {
+      "code": 6012,
+      "name": "SubmissionRequestMismatch",
+      "msg": "Submission does not belong to this request"
+    },
+    {
+      "code": 6013,
+      "name": "RequesterCannotSubmit",
+      "msg": "The requester cannot submit to their own request"
+    },
+    {
+      "code": 6014,
+      "name": "WinnerAlreadySelected",
+      "msg": "A winner has already been selected"
+    },
+    {
+      "code": 6015,
+      "name": "InsufficientEscrow",
+      "msg": "Escrow does not hold enough lamports"
+    },
+    {
+      "code": 6016,
       "name": "NotWinner",
       "msg": "Signer is not the selected winner"
     },
     {
-      "code": 6007,
-      "name": "UriTooLong",
-      "msg": "Submission URI too long"
+      "code": 6017,
+      "name": "AlreadyCancelled",
+      "msg": "Request is already cancelled"
+    },
+    {
+      "code": 6018,
+      "name": "ReviewWindowActive",
+      "msg": "Submissions are under review; cancellation unlocks after the review window"
+    },
+    {
+      "code": 6019,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
     }
   ],
   "types": [
     {
-      "name": "Project",
+      "name": "Escrow",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "owner",
+            "name": "request",
             "type": "pubkey"
           },
           {
-            "name": "project_key",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "reward_lamports",
+            "name": "amount",
+            "docs": [
+              "Lamports deposited as reward (excludes the account's rent-exempt reserve)."
+            ],
             "type": "u64"
           },
           {
-            "name": "funded_lamports",
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Request",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "request_id",
+            "type": "u64"
+          },
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "content_uri",
+            "type": "string"
+          },
+          {
+            "name": "metadata_uri",
+            "type": "string"
+          },
+          {
+            "name": "reward_lamports",
             "type": "u64"
           },
           {
@@ -344,11 +575,25 @@
             "type": "i64"
           },
           {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
             "name": "status",
-            "type": "u8"
+            "type": {
+              "defined": {
+                "name": "RequestStatus"
+              }
+            }
           },
           {
             "name": "winner",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "winning_submission",
             "type": {
               "option": "pubkey"
             }
@@ -362,10 +607,137 @@
             "type": "u8"
           },
           {
-            "name": "vault_bump",
+            "name": "escrow_bump",
             "type": "u8"
           }
         ]
+      }
+    },
+    {
+      "name": "RequestCancelled",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RequestCreated",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "request_id",
+            "type": "u64"
+          },
+          {
+            "name": "reward_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RequestFunded",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RequestStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Funded"
+          },
+          {
+            "name": "WinnerSelected"
+          },
+          {
+            "name": "Completed"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RewardClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RewardRefunded",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
       }
     },
     {
@@ -374,7 +746,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "project",
+            "name": "request",
             "type": "pubkey"
           },
           {
@@ -382,27 +754,100 @@
             "type": "pubkey"
           },
           {
-            "name": "content_hash",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "uri",
+            "name": "metadata_uri",
             "type": "string"
           },
           {
-            "name": "created_at",
+            "name": "submitted_at",
             "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          },
+          {
+            "name": "revision",
+            "type": "u16"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "SubmissionStatus"
+              }
+            }
           },
           {
             "name": "bump",
             "type": "u8"
           }
         ]
+      }
+    },
+    {
+      "name": "SubmissionStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Submitted"
+          },
+          {
+            "name": "Winner"
+          }
+        ]
+      }
+    },
+    {
+      "name": "WinnerSelected",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "requester",
+            "type": "pubkey"
+          },
+          {
+            "name": "submission",
+            "type": "pubkey"
+          },
+          {
+            "name": "winner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "WorkSubmitted",
+      "type": {
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "submission",
+            "type": "pubkey"
+          },
+          {
+            "name": "builder",
+            "type": "pubkey"
+          },
+          {
+            "name": "revision",
+            "type": "u16"
+          }
+        ],
+        "kind": "struct"
       }
     }
   ]

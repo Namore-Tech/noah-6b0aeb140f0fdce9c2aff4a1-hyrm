@@ -429,11 +429,11 @@ function attachOnchain(ctx: Ctx, raw: unknown) {
   const programId = str(input, "programId");
   const projectPda = str(input, "projectPda");
   if (!BASE58_ADDR_RE.test(programId) || !BASE58_ADDR_RE.test(projectPda)) throw new DomainError("INVALID_INPUT", "Invalid Solana address");
-  const projectKeyHex = str(input, "projectKeyHex");
-  if (!/^[0-9a-f]{64}$/.test(projectKeyHex)) throw new DomainError("INVALID_INPUT", "projectKeyHex must be 32 bytes hex");
+  const requestId = str(input, "requestId");
+  if (!/^\d{1,20}$/.test(requestId)) throw new DomainError("INVALID_INPUT", "requestId must be a u64 decimal string");
   const initTx = str(input, "initTx", { optional: true });
   if (initTx && !BASE58_SIG_RE.test(initTx)) throw new DomainError("INVALID_INPUT", "Invalid transaction signature");
-  project.onchain = { programId, projectPda, projectKeyHex, initTx: initTx || undefined };
+  project.onchain = { programId, projectPda, requestId, initTx: initTx || undefined };
   return { id: project.id };
 }
 
@@ -737,7 +737,7 @@ function reviewSubmission(ctx: Ctx, raw: unknown) {
 
 // ---------------------------------------------------------------- commands: on-chain tx log
 
-const TX_KINDS: readonly OnchainTxKind[] = ["initialize_project", "fund_project", "submit_work", "select_winner", "claim_reward", "cancel_project"];
+const TX_KINDS: readonly OnchainTxKind[] = ["create_request", "fund_request", "submit_work", "select_winner", "claim_reward", "cancel_request"];
 
 function recordOnchainTx(ctx: Ctx, raw: unknown) {
   const actor = requireActor(ctx);

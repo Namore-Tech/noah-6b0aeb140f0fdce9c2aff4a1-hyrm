@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { CheckCircle2, Clock, Gavel, Lock, Megaphone, Plus, Radio, Ban, LineChart as LineIcon, Wand2 } from "lucide-react";
+import { Check, CheckCircle2, Clock, Gavel, Lock, Megaphone, MoreHorizontal, Plus, Radio, Ban, LineChart as LineIcon, Wand2, ChevronDown } from "lucide-react";
 import type { Forecast, Project, PublicState } from "@shared/types";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,8 +11,9 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useData } from "@/lib/data/DataProvider";
-import { EmptyState, PersonName, ProvenanceBadge } from "../primitives";
-import { fmtDateTime, forecastsOf, profileById, timeAgo } from "@/lib/selectors";
+import { EmptyState, InfoTip, PersonName } from "../primitives";
+import { useConfirm } from "../ConfirmDialog";
+import { daysLeft, fmtDateTime, forecastsOf, profileById, timeAgo } from "@/lib/selectors";
 import { draftMilestones } from "@shared/agents";
 import { cn } from "@/lib/utils";
 
@@ -32,25 +34,26 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
 
   return (
     <section aria-labelledby="qp-title" className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl">
-          <h2 id="qp-title" className="flex items-center gap-2 text-xl font-bold">
-            <Radio className="h-5 w-5 text-pulse" aria-hidden /> QuestPulse
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-pulse/10 text-pulse">
+            <Radio className="h-4 w-4" aria-hidden />
+          </span>
+          <h2 id="qp-title" className="text-lg font-semibold">
+            QuestPulse
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Community forecasts on this project's progress. Voting is free and off-chain, with no wallet transaction. Results show community opinion, not verified truth. Each forecast is resolved by a named resolver against its written criteria.
-          </p>
+          <InfoTip>Community forecasts on this project. Free, off-chain votes with no wallet transaction. Results are opinion, not verified truth. A named resolver settles each forecast against its written criteria.</InfoTip>
         </div>
         {canModerate && project.status !== "cancelled" && (
-          <Button onClick={() => setCreating(true)} className="gap-1.5">
+          <Button onClick={() => setCreating(true)} size="sm" className="gap-1.5">
             <Plus className="h-4 w-4" /> New forecast
           </Button>
         )}
       </div>
 
       {forecasts.length === 0 ? (
-        <EmptyState icon={Radio} title="No forecasts yet" action={canModerate ? <Button onClick={() => setCreating(true)}>Create the first forecast</Button> : undefined}>
-          {canModerate ? "Ask the community whether a milestone or the MVP will land on time." : "The project owner or a moderator can open forecasts about this project's milestones."}
+        <EmptyState icon={Radio} title="No forecasts yet" action={canModerate ? <Button onClick={() => setCreating(true)}>Create a forecast</Button> : undefined}>
+          {canModerate ? "Ask whether a milestone will land on time." : "The owner or a moderator can open one."}
         </EmptyState>
       ) : (
         <div className="space-y-4">
@@ -59,7 +62,7 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
           ))}
           {past.length > 0 && (
             <>
-              <h3 className="pt-2 text-base font-medium text-muted-foreground">Closed and resolved</h3>
+              <h3 className="pt-2 text-sm font-medium text-muted-foreground">Closed and resolved</h3>
               {past.map((f) => (
                 <ForecastCard key={f.id} forecast={f} project={project} state={state} />
               ))}
@@ -73,23 +76,26 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
 }
 
 function StatusChip({ f }: { f: Forecast }) {
+  const left = daysLeft(f.closesAt);
   const map = {
-    open: { icon: Clock, text: `Closes ${fmtDateTime(f.closesAt)}`, cls: "text-pulse" },
-    closed: { icon: Lock, text: `Voting closed ${fmtDateTime(f.closedAt ?? f.closesAt)}, awaiting resolution`, cls: "text-muted-foreground" },
-    resolved: { icon: CheckCircle2, text: "Resolved", cls: "text-ok" },
-    cancelled: { icon: Ban, text: "Cancelled", cls: "text-destructive" },
+    open: { icon: Clock, text: left <= 0 ? "Closes today" : `Open · ${left}d left`, cls: "bg-pulse/10 text-pulse" },
+    closed: { icon: Lock, text: "Awaiting resolution", cls: "bg-foreground/[0.06] text-muted-foreground" },
+    resolved: { icon: CheckCircle2, text: "Resolved", cls: "bg-ok/10 text-ok" },
+    cancelled: { icon: Ban, text: "Cancelled", cls: "bg-destructive/10 text-destructive" },
   } as const;
   const s = map[f.status];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-xs", s.cls)}>
-      <s.icon className="h-3.5 w-3.5" aria-hidden /> {s.text}
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", s.cls)} title={f.status === "open" ? `Closes ${fmtDateTime(f.closesAt)}` : undefined}>
+      <s.icon className="h-3 w-3" aria-hidden /> {s.text}
     </span>
   );
 }
 
 export function ForecastCard({ forecast: f, project, state, compact }: { forecast: Forecast; project: Project; state: PublicState; compact?: boolean }) {
   const { actorId, me, run } = useData();
+  const { prompt } = useConfirm();
   const [showTrend, setShowTrend] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
   const [updateText, setUpdateText] = useState("");
@@ -99,142 +105,218 @@ export function ForecastCard({ forecast: f, project, state, compact }: { forecas
   const canResolve = !!actorId && (actorId === f.resolverId || project.ownerId === actorId);
   const milestone = project.milestones.find((m) => m.id === f.milestoneId);
   const isOpen = f.status === "open";
+  const binary = f.options.length === 2;
+  const total = tally?.total ?? 0;
   const leading = f.options.slice().sort((a, b) => (tally?.counts[b.id] ?? 0) - (tally?.counts[a.id] ?? 0))[0];
+  const canVote = isOpen && !!me;
 
   async function vote(optionId: string) {
+    if (myVote?.optionId === optionId || (myVote && !f.allowVoteChange)) return;
     setBusy(optionId);
     // Off-chain: goes to the BuildProof data adapter only. No Solana program call, no wallet transaction.
     await run("castVote", { forecastId: f.id, optionId }, { success: myVote ? "Vote changed" : "Vote recorded" });
     setBusy(null);
   }
 
+  const hint = !isOpen ? null : !actorId ? "Connect a wallet to vote" : !me ? "Create a profile to vote" : myVote ? (f.allowVoteChange ? "You can change your vote until close" : "Your vote is final") : "Votes are free and off-chain";
+
   return (
-    <article className={cn("rounded-xl border bg-card", isOpen ? "border-pulse/30" : "", compact ? "p-4" : "p-5")}>
-      <div className="flex flex-wrap items-center gap-2">
-        <ProvenanceBadge kind="pulse" />
-        <StatusChip f={f} />
-        {milestone && <span className="text-xs text-muted-foreground">· Milestone: {milestone.title}</span>}
+    <article className={cn("glass rounded-2xl", compact ? "p-4" : "p-5")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusChip f={f} />
+            {milestone && <span className="chip text-muted-foreground">{milestone.title}</span>}
+          </div>
+          <h3 className={cn("mt-2 font-semibold leading-snug", compact ? "text-sm" : "text-base")}>{f.question}</h3>
+        </div>
+        {!compact && (canModerate || canResolve) && (f.status === "open" || f.status === "closed") && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" aria-label="Forecast actions">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {canModerate && f.status === "open" && (
+                <DropdownMenuItem onClick={() => run("closeForecast", { forecastId: f.id }, { success: "Voting closed" })}>
+                  <Lock /> Close voting now
+                </DropdownMenuItem>
+              )}
+              {canResolve && f.status === "closed" && (
+                <DropdownMenuItem onClick={() => setResolving(true)}>
+                  <Gavel /> Resolve
+                </DropdownMenuItem>
+              )}
+              {canModerate && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={async () => {
+                      const reason = await prompt({ title: "Cancel this forecast?", description: "Voters will see your reason.", confirmLabel: "Cancel forecast", destructive: true, input: { label: "Reason", placeholder: "Why is it cancelled?", minLength: 5 } });
+                      if (reason) run("cancelForecast", { forecastId: f.id, reason }, { success: "Forecast cancelled" });
+                    }}
+                  >
+                    <Ban /> Cancel forecast
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
-      <h3 className="mt-2 font-display text-lg font-bold leading-snug">{f.question}</h3>
-      {f.description && !compact && <p className="mt-1 text-sm text-muted-foreground">{f.description}</p>}
 
       {f.status === "resolved" && f.result && (
-        <div className="mt-4 rounded-lg border border-ok/30 bg-ok/10 p-3 text-sm">
-          <p className="font-medium text-ok">Final result: {f.options.find((o) => o.id === f.result!.optionId)?.label}</p>
-          <p className="mt-1">{f.result.note}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Resolved by <PersonName profile={profileById(state, f.result.resolvedBy)} fallbackId={f.result.resolvedBy} /> · {fmtDateTime(f.result.resolvedAt)}
-            {tally?.total ? ` · Community leaned ${leading?.label} (${tally.percentages[leading?.id ?? ""]}%)` : ""}
-          </p>
+        <div className="mt-4 flex gap-3 rounded-xl bg-ok/10 p-3.5">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-ok" aria-hidden />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold">{f.options.find((o) => o.id === f.result!.optionId)?.label}</p>
+            <p className="mt-0.5 text-muted-foreground">{f.result.note}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {profileById(state, f.result.resolvedBy)?.displayName ?? "Resolver"} · {fmtDateTime(f.result.resolvedAt)}
+              {total ? ` · community leaned ${leading?.label} ${tally!.percentages[leading?.id ?? ""]}%` : ""}
+            </p>
+          </div>
         </div>
       )}
 
-      <div className="mt-4 space-y-2.5" role="list" aria-label="Community sentiment">
-        {f.options.map((o, i) => {
-          const pct = tally?.percentages[o.id] ?? 0;
-          const count = tally?.counts[o.id] ?? 0;
-          const mine = myVote?.optionId === o.id;
-          const winner = f.result?.optionId === o.id;
-          return (
-            <div key={o.id} role="listitem" className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
-                  <span className={cn("font-medium", winner && "text-ok")}>
+      {binary ? (
+        <div className="mt-4">
+          <div className="grid grid-cols-2 gap-2.5">
+            {f.options.map((o, i) => {
+              const pct = tally?.percentages[o.id] ?? 0;
+              const mine = myVote?.optionId === o.id;
+              const won = f.result?.optionId === o.id;
+              const locked = !canVote || (!!myVote && !f.allowVoteChange) || mine;
+              // Solid = the outcome (resolved) or your pick (unresolved). Your losing pick gets a ring.
+              const solid = f.result ? won : mine;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => vote(o.id)}
+                  disabled={locked || !!busy}
+                  aria-pressed={mine}
+                  className={cn(
+                    "group/v relative overflow-hidden rounded-xl border px-4 py-3 text-left transition-[border-color,background-color,transform] duration-base ease-smooth",
+                    "disabled:cursor-default",
+                    solid ? "border-gold/60 bg-gold-soft text-foreground" : "border-foreground/10 bg-card/60 enabled:hover:border-foreground/25 enabled:active:scale-[0.98]",
+                    !solid && mine && "ring-2 ring-inset ring-foreground/25",
+                  )}
+                >
+                  <span className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: solid ? "hsl(var(--gold) / 0.16)" : i === 0 ? "hsl(var(--pulse) / 0.12)" : "hsl(var(--x402) / 0.1)" }} aria-hidden />
+                  <span className="relative flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      {solid && <Check className="h-4 w-4 text-gold" aria-hidden />}
+                      {o.label}
+                    </span>
+                    <span className="text-xl font-semibold tabular-nums">{busy === o.id ? "…" : `${Math.round(pct)}%`}</span>
+                  </span>
+                  <span className={cn("relative mt-0.5 block text-xs", "text-muted-foreground")}>
+                    {tally?.counts[o.id] ?? 0} vote{(tally?.counts[o.id] ?? 0) === 1 ? "" : "s"}
+                    {mine ? " · yours" : ""}
+                    {won ? " · result" : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {total > 0 && (
+            <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-foreground/[0.06]" aria-hidden>
+              <span className="h-full bg-pulse transition-[width] duration-500 ease-smooth" style={{ width: `${tally!.percentages[f.options[0].id]}%` }} />
+              <span className="h-full bg-x402/70 transition-[width] duration-500 ease-smooth" style={{ width: `${tally!.percentages[f.options[1].id]}%` }} />
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 space-y-2" role="list" aria-label="Options">
+          {f.options.map((o, i) => {
+            const pct = tally?.percentages[o.id] ?? 0;
+            const mine = myVote?.optionId === o.id;
+            const locked = !canVote || (!!myVote && !f.allowVoteChange) || mine;
+            return (
+              <button
+                key={o.id}
+                role="listitem"
+                type="button"
+                onClick={() => vote(o.id)}
+                disabled={locked || !!busy}
+                aria-pressed={mine}
+                className={cn("relative w-full overflow-hidden rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors duration-base", mine ? "border-foreground/40" : "border-foreground/10 enabled:hover:border-foreground/25")}
+              >
+                <span className="absolute inset-y-0 left-0 opacity-15 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: OPTION_COLORS[i % OPTION_COLORS.length] }} aria-hidden />
+                <span className="relative flex justify-between gap-2">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    {mine && <Check className="h-4 w-4" aria-hidden />}
                     {o.label}
-                    {mine && <span className="ml-2 rounded bg-pulse/15 px-1.5 py-0.5 text-[11px] font-medium text-pulse">Your vote</span>}
                   </span>
                   <span className="tabular-nums text-muted-foreground">
-                    <span className="font-display text-base font-bold text-foreground">{pct}%</span> · {count}
+                    <span className="font-semibold text-foreground">{Math.round(pct)}%</span> · {tally?.counts[o.id] ?? 0}
                   </span>
-                </div>
-                <div className="lane-track h-2.5">
-                  <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(pct ? 2 : 0, pct)}%`, background: OPTION_COLORS[i % OPTION_COLORS.length] }} />
-                </div>
-              </div>
-              {isOpen && me && (!myVote || (f.allowVoteChange && !mine)) && (
-                <Button size="sm" variant={mine ? "secondary" : "outline"} disabled={!!busy} onClick={() => vote(o.id)} className="w-24 shrink-0">
-                  {busy === o.id ? "Saving…" : myVote ? "Switch" : "Vote"}
-                </Button>
-              )}
-              {isOpen && me && mine && <span className="w-24 shrink-0 text-center text-xs text-muted-foreground">{f.allowVoteChange ? "Selected" : "Locked in"}</span>}
-            </div>
-          );
-        })}
-      </div>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          {tally?.total ?? 0} vote{tally?.total === 1 ? "" : "s"} · {f.allowVoteChange ? "votes can change until close" : "votes are final"}
-          {isOpen && !actorId && " · connect a wallet to vote"}
-          {isOpen && actorId && !me && " · create a profile to vote"}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">
+          {total} vote{total === 1 ? "" : "s"}
         </span>
-        {!compact && (tally?.total ?? 0) > 0 && (
-          <button className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setShowTrend((s) => !s)} aria-expanded={showTrend}>
-            <LineIcon className="h-3.5 w-3.5" /> {showTrend ? "Hide trend" : "Show trend"}
-          </button>
+        {hint && <span>{hint}</span>}
+        {!compact && (
+          <span className="ml-auto flex items-center gap-1">
+            {total > 0 && (
+              <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowTrend((s) => !s)} aria-expanded={showTrend}>
+                <LineIcon className="h-3.5 w-3.5" /> Trend
+              </button>
+            )}
+            <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowDetails((s) => !s)} aria-expanded={showDetails}>
+              Details <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-base", showDetails && "rotate-180")} />
+            </button>
+          </span>
         )}
       </div>
 
       {showTrend && !compact && tally && <TrendChart forecast={f} timeline={tally.timeline} />}
 
-      {!compact && (
-        <details className="mt-4 rounded-lg bg-secondary/60 p-3 text-sm">
-          <summary className="cursor-pointer font-medium">Resolution criteria and updates</summary>
-          <p className="mt-2">{f.resolutionCriteria}</p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Resolver: <PersonName profile={profileById(state, f.resolverId)} fallbackId={f.resolverId} /> · Created by <PersonName profile={profileById(state, f.creatorId)} fallbackId={f.creatorId} /> {timeAgo(f.createdAt)}
+      {showDetails && !compact && (
+        <div className="mt-3 space-y-3 rounded-xl bg-foreground/[0.03] p-3.5 text-sm">
+          {f.description && <p className="text-muted-foreground">{f.description}</p>}
+          <div>
+            <p className="label mb-0.5">Resolution criteria</p>
+            <p>{f.resolutionCriteria}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Resolver <PersonName profile={profileById(state, f.resolverId)} fallbackId={f.resolverId} /> · closes {fmtDateTime(f.closesAt)} · created {timeAgo(f.createdAt)}
           </p>
           {f.updates.length > 0 && (
-            <ul className="mt-3 space-y-2 border-t pt-3">
+            <ul className="space-y-1.5 border-t border-foreground/[0.06] pt-3">
               {f.updates.map((u, i) => (
-                <li key={i} className="text-sm">
-                  <Megaphone className="mr-1.5 inline h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-                  {u.text} <span className="text-xs text-muted-foreground">· {profileById(state, u.authorId)?.displayName} · {timeAgo(u.at)}</span>
+                <li key={i} className="flex gap-2">
+                  <Megaphone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <span>
+                    {u.text} <span className="text-xs text-muted-foreground">· {profileById(state, u.authorId)?.displayName} · {timeAgo(u.at)}</span>
+                  </span>
                 </li>
               ))}
             </ul>
           )}
           {canModerate && (f.status === "open" || f.status === "closed") && (
             <form
-              className="mt-3 flex gap-2"
+              className="flex gap-2"
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (await run("postForecastUpdate", { forecastId: f.id, text: updateText }, { success: "Update posted" })) setUpdateText("");
               }}
             >
-              <Input value={updateText} onChange={(e) => setUpdateText(e.target.value)} placeholder="Post an update for forecasters" aria-label="Forecast update" />
-              <Button type="submit" variant="secondary" disabled={updateText.trim().length < 3}>
+              <Input value={updateText} onChange={(e) => setUpdateText(e.target.value)} placeholder="Post an update" aria-label="Forecast update" className="h-9" />
+              <Button type="submit" size="sm" variant="secondary" disabled={updateText.trim().length < 3}>
                 Post
               </Button>
             </form>
-          )}
-        </details>
-      )}
-
-      {!compact && (canModerate || canResolve) && (f.status === "open" || f.status === "closed") && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-          {canModerate && f.status === "open" && (
-            <Button size="sm" variant="outline" onClick={() => run("closeForecast", { forecastId: f.id }, { success: "Voting closed" })} className="gap-1.5">
-              <Lock className="h-4 w-4" /> Close voting now
-            </Button>
-          )}
-          {canResolve && f.status === "closed" && (
-            <Button size="sm" onClick={() => setResolving(true)} className="gap-1.5">
-              <Gavel className="h-4 w-4" /> Resolve
-            </Button>
-          )}
-          {canModerate && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-destructive hover:text-destructive"
-              onClick={() => {
-                const reason = window.prompt("Why are you cancelling this forecast?");
-                if (reason) run("cancelForecast", { forecastId: f.id, reason }, { success: "Forecast cancelled" });
-              }}
-            >
-              Cancel forecast
-            </Button>
           )}
         </div>
       )}
@@ -242,7 +324,6 @@ export function ForecastCard({ forecast: f, project, state, compact }: { forecas
     </article>
   );
 }
-
 function ResolveDialog({ open, onOpenChange, forecast: f }: { open: boolean; onOpenChange: (o: boolean) => void; forecast: Forecast }) {
   const { run } = useData();
   const [optionId, setOptionId] = useState("");
@@ -258,10 +339,10 @@ function ResolveDialog({ open, onOpenChange, forecast: f }: { open: boolean; onO
           }}
         >
           <DialogHeader>
-            <DialogTitle className="font-display">Resolve forecast</DialogTitle>
+            <DialogTitle>Resolve forecast</DialogTitle>
             <DialogDescription>Pick the outcome that the criteria support, regardless of how the community voted.</DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg bg-secondary p-3 text-sm">
+          <div className="rounded-xl bg-foreground/[0.04] p-3 text-sm">
             <p className="font-medium">Criteria</p>
             <p className="mt-1 text-muted-foreground">{f.resolutionCriteria}</p>
           </div>
@@ -342,7 +423,7 @@ export function CreateForecastDialog({ open, onOpenChange, project, state }: { o
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
-            <DialogTitle className="font-display">New QuestPulse forecast</DialogTitle>
+            <DialogTitle>New QuestPulse forecast</DialogTitle>
             <DialogDescription>Ask a measurable question about this project. Votes are free, off-chain opinions.</DialogDescription>
           </DialogHeader>
           {project.milestones.length > 0 && (

@@ -88,8 +88,8 @@ export default function Projects() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Discover projects</h1>
-          <p className="mt-1 text-muted-foreground">Find work that fits your skills, or a team to build with.</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Discover projects</h1>
+          <p className="mt-1 text-muted-foreground">Find work that fits your skills.</p>
         </div>
         <Button asChild>
           <Link to="/projects/new">Publish a project</Link>
@@ -125,7 +125,7 @@ export default function Projects() {
       </div>
 
       {showFilters && (
-        <div className="space-y-5 rounded-xl border bg-card p-5">
+        <div className="space-y-5 glass rounded-2xl p-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FilterSelect label="Category" value={category} onChange={setCategory} options={[["all", "All categories"], ...categories.map((c) => [c, c] as [string, string])]} />
             <FilterSelect label="Status" value={status} onChange={(v) => setStatus(v as any)} options={[["all", "Any status"], ["open", "Open"], ["in_progress", "In progress"], ["review", "In review"], ["completed", "Completed"], ["cancelled", "Cancelled"]]} />

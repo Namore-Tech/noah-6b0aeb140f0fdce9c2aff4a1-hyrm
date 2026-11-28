@@ -5,57 +5,134 @@
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 
-BuildProof: ink-blue base; color is reserved for data provenance:
-  --chain  (teal)       on-chain Solana state
-  --pulse  (amber)      QuestPulse community forecasts (off-chain opinion)
-  --x402   (periwinkle) x402 HTTP payments
+BuildProof — light glass (primary) + designed dark glass.
+Semantic provenance colors stay consistent across themes:
+  --chain  on-chain Solana state     --pulse  QuestPulse (off-chain opinion)
+  --x402   x402 HTTP payments        --gold   champagne accent
 */
 
 @layer base {
   :root {
-    --background: 228 46% 12%;
-    --foreground: 223 50% 94%;
+    /* surfaces */
+    --background: 230 45% 98%;          /* #F7F8FC */
+    --background-2: 222 43% 95%;        /* #EEF1F8 */
+    --foreground: 220 38% 15%;          /* #172033 */
+    --card: 0 0% 100%;
+    --card-foreground: 220 38% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 38% 15%;
 
-    --card: 225 42% 15%;
-    --card-foreground: 223 50% 94%;
+    --primary: 220 38% 15%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 40% 95%;
+    --secondary-foreground: 220 38% 15%;
+    --muted: 222 35% 95%;
+    --muted-foreground: 222 12% 54%;    /* #7B8498 */
+    --accent: 222 40% 94%;
+    --accent-foreground: 220 38% 15%;
+    --destructive: 356 72% 52%;
+    --destructive-foreground: 0 0% 100%;
 
-    --popover: 226 44% 14%;
-    --popover-foreground: 223 50% 94%;
+    --border: 222 28% 88%;
+    --input: 222 26% 86%;
+    --ring: 39 50% 52%;
 
-    --primary: 223 50% 94%;
-    --primary-foreground: 228 46% 12%;
+    /* semantic */
+    --gold: 39 52% 50%;                 /* champagne amber */
+    --gold-soft: 40 70% 94%;
+    --chain: 173 72% 32%;
+    --pulse: 36 70% 42%;
+    --x402: 232 58% 56%;
+    --ok: 152 58% 36%;
 
-    --secondary: 226 41% 19%;
-    --secondary-foreground: 223 50% 94%;
+    /* glass */
+    --glass-bg: 0 0% 100% / 0.62;
+    --glass-bg-strong: 0 0% 100% / 0.8;
+    --glass-border: 222 40% 80% / 0.45;
+    --glass-highlight: 0 0% 100% / 0.75;
+    --glass-blur: 18px;
 
-    --muted: 226 38% 18%;
-    --muted-foreground: 225 24% 66%;
+    /* depth */
+    --shadow-sm: 0 1px 2px hsl(222 40% 20% / 0.05), 0 1px 1px hsl(222 40% 20% / 0.03);
+    --shadow-md: 0 6px 20px -6px hsl(222 40% 25% / 0.12), 0 2px 6px -2px hsl(222 40% 25% / 0.06);
+    --shadow-lg: 0 20px 48px -12px hsl(222 40% 25% / 0.18), 0 6px 16px -6px hsl(222 40% 25% / 0.08);
 
-    --accent: 227 40% 22%;
-    --accent-foreground: 223 50% 96%;
+    /* shape & motion */
+    --radius: 1rem;
+    --radius-sm: 0.625rem;
+    --radius-lg: 1.375rem;
+    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --dur-fast: 160ms;
+    --dur-base: 220ms;
+    --dur-slow: 280ms;
 
-    --destructive: 355 83% 66%;
-    --destructive-foreground: 228 46% 10%;
+    /* ambient light */
+    --ambient-a: 38 90% 80% / 0.45;
+    --ambient-b: 222 90% 85% / 0.45;
+    --ambient-c: 175 70% 82% / 0.25;
 
-    --border: 228 38% 24%;
-    --input: 228 36% 27%;
-    --ring: 229 100% 78%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 38% 15%;
+    --sidebar-primary: 220 38% 15%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 40% 94%;
+    --sidebar-accent-foreground: 220 38% 15%;
+    --sidebar-border: 222 28% 88%;
+    --sidebar-ring: 39 50% 52%;
+  }
 
-    --radius: 0.875rem;
+  .dark {
+    --background: 222 24% 8%;           /* #10131A */
+    --background-2: 222 22% 10%;
+    --foreground: 225 40% 97%;          /* #F3F5FA */
+    --card: 221 24% 13%;                /* #191E29 */
+    --card-foreground: 225 40% 97%;
+    --popover: 221 24% 13%;
+    --popover-foreground: 225 40% 97%;
 
-    --chain: 174 62% 47%;
-    --pulse: 38 90% 61%;
-    --x402: 229 100% 78%;
-    --ok: 152 55% 52%;
+    --primary: 225 40% 97%;
+    --primary-foreground: 222 24% 9%;
+    --secondary: 221 20% 17%;
+    --secondary-foreground: 225 40% 97%;
+    --muted: 221 20% 16%;
+    --muted-foreground: 220 14% 63%;    /* #929CAF */
+    --accent: 221 20% 19%;
+    --accent-foreground: 225 40% 97%;
+    --destructive: 356 80% 66%;
+    --destructive-foreground: 222 24% 8%;
 
-    --sidebar-background: 229 48% 10%;
-    --sidebar-foreground: 223 40% 90%;
-    --sidebar-primary: 223 50% 94%;
-    --sidebar-primary-foreground: 228 46% 12%;
-    --sidebar-accent: 227 40% 18%;
-    --sidebar-accent-foreground: 223 50% 96%;
-    --sidebar-border: 228 38% 20%;
-    --sidebar-ring: 229 100% 78%;
+    --border: 221 18% 21%;
+    --input: 221 18% 24%;
+    --ring: 40 62% 64%;
+
+    --gold: 40 62% 66%;
+    --gold-soft: 40 30% 16%;
+    --chain: 172 52% 56%;
+    --pulse: 40 70% 66%;
+    --x402: 230 90% 78%;
+    --ok: 152 50% 58%;
+
+    --glass-bg: 221 24% 14% / 0.58;
+    --glass-bg-strong: 221 24% 13% / 0.82;
+    --glass-border: 220 30% 80% / 0.09;
+    --glass-highlight: 220 40% 96% / 0.06;
+
+    --shadow-sm: 0 1px 2px hsl(225 40% 2% / 0.4);
+    --shadow-md: 0 8px 24px -8px hsl(225 40% 2% / 0.55), 0 2px 6px -2px hsl(225 40% 2% / 0.4);
+    --shadow-lg: 0 24px 56px -14px hsl(225 40% 2% / 0.7), 0 6px 16px -6px hsl(225 40% 2% / 0.45);
+
+    --ambient-a: 38 70% 45% / 0.14;
+    --ambient-b: 225 70% 50% / 0.14;
+    --ambient-c: 175 60% 40% / 0.08;
+
+    --sidebar-background: 222 24% 9%;
+    --sidebar-foreground: 225 30% 92%;
+    --sidebar-primary: 225 40% 97%;
+    --sidebar-primary-foreground: 222 24% 9%;
+    --sidebar-accent: 221 20% 17%;
+    --sidebar-accent-foreground: 225 40% 97%;
+    --sidebar-border: 221 18% 18%;
+    --sidebar-ring: 40 62% 64%;
   }
 }
 
@@ -65,16 +142,35 @@ BuildProof: ink-blue base; color is reserved for data provenance:
   }
 
   html {
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "tnum" 1;
+    font-feature-settings: "tnum" 1, "cv11" 1;
+    min-height: 100vh;
+  }
+
+  /* Static ambient light behind glass surfaces (no animation). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42rem 28rem at 92% -6%, hsl(var(--ambient-a)), transparent 70%),
+      radial-gradient(38rem 30rem at -8% 18%, hsl(var(--ambient-b)), transparent 70%),
+      radial-gradient(30rem 24rem at 60% 110%, hsl(var(--ambient-c)), transparent 70%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-2)) 100%);
   }
 
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
+    font-weight: 600;
   }
 
   :focus-visible {
@@ -82,40 +178,132 @@ BuildProof: ink-blue base; color is reserved for data provenance:
     outline-offset: 2px;
   }
 
+  ::selection {
+    background: hsl(var(--gold) / 0.28);
+  }
+
+  /* Smooth theme switching (class is added briefly by ThemeProvider). */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color var(--dur-slow) var(--ease), border-color var(--dur-slow) var(--ease), color var(--dur-base) var(--ease), fill var(--dur-base) var(--ease) !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
 @layer components {
+  /* Frosted surface for selected elements (nav, cards, panels, menus). */
+  .glass {
+    background: hsl(var(--glass-bg));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: inset 0 1px 0 hsl(var(--glass-highlight)), var(--shadow-md);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  }
+  .glass-strong {
+    background: hsl(var(--glass-bg-strong));
+    border: 1px solid hsl(var(--glass-border));
+    box-shadow: inset 0 1px 0 hsl(var(--glass-highlight)), var(--shadow-lg);
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
+    backdrop-filter: blur(calc(var(--glass-blur) + 6px)) saturate(150%);
+  }
+  /* Quiet solid surface for dense content. */
   .surface {
-    @apply rounded-xl border bg-card;
+    @apply rounded-2xl border bg-card;
+    box-shadow: var(--shadow-sm);
+  }
+  .lift {
+    transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 hsl(var(--glass-highlight)), var(--shadow-lg);
+    border-color: hsl(var(--foreground) / 0.12);
   }
   .lane-track {
-    @apply relative h-2 w-full overflow-hidden rounded-full bg-secondary;
+    @apply relative h-1.5 w-full overflow-hidden rounded-full;
+    background: hsl(var(--foreground) / 0.07);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    background: hsl(var(--foreground) / 0.05);
+  }
+  .label {
+    @apply text-xs text-muted-foreground;
   }
 }
 
-/* Wallet adapter button, restyled to match the inverse primary button */
+/* Wallet adapter button, integrated as a glass pill */
 .wallet-adapter-button-trigger,
 .wallet-adapter-button.wallet-adapter-button-trigger {
   background: hsl(var(--primary)) !important;
   color: hsl(var(--primary-foreground)) !important;
-  font-family: "IBM Plex Sans", system-ui, sans-serif !important;
-  font-weight: 600 !important;
+  font-family: "Geist", system-ui, sans-serif !important;
+  font-weight: 500 !important;
   font-size: 14px !important;
   height: 38px !important;
   border-radius: 999px !important;
   padding: 0 16px !important;
+  white-space: nowrap !important;
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease) !important;
+}
+@media (max-width: 640px) {
+  .wallet-adapter-button-trigger,
+  .wallet-adapter-button.wallet-adapter-button-trigger {
+    font-size: 13px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+  }
+  .wallet-adapter-button-trigger .wallet-adapter-button-start-icon {
+    margin-right: 6px !important;
+  }
+}
+.wallet-adapter-button-trigger:hover {
+  opacity: 0.9;
 }
 .wallet-adapter-button-trigger .wallet-adapter-button-start-icon img {
   width: 18px;
   height: 18px;
 }
 .wallet-adapter-modal-wrapper {
-  background: hsl(var(--popover)) !important;
-  border: 1px solid hsl(var(--border));
+  background: hsl(var(--glass-bg-strong)) !important;
+  border: 1px solid hsl(var(--glass-border)) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  font-family: "Geist", system-ui, sans-serif !important;
+}
+.wallet-adapter-modal-title,
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: hsl(var(--foreground)) !important;
+  font-family: "Geist", system-ui, sans-serif !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: hsl(var(--foreground) / 0.06) !important;
+}
+.wallet-adapter-modal-overlay {
+  background: hsl(222 30% 10% / 0.35) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.wallet-adapter-dropdown-list {
+  background: hsl(var(--glass-bg-strong)) !important;
+  border: 1px solid hsl(var(--glass-border));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius) !important;
+}
+.wallet-adapter-dropdown-list-item {
+  color: hsl(var(--foreground)) !important;
+  font-family: "Geist", system-ui, sans-serif !important;
 }

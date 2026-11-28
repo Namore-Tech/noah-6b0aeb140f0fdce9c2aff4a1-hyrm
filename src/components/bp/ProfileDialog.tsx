@@ -38,7 +38,7 @@ export function ProfileDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       <DialogContent className="max-w-lg">
         <form onSubmit={save} className="space-y-4">
           <DialogHeader>
-            <DialogTitle className="font-display">{me ? "Edit your profile" : "Create your builder profile"}</DialogTitle>
+            <DialogTitle>{me ? "Edit your profile" : "Create your builder profile"}</DialogTitle>
             <DialogDescription>Your profile is linked to {actorId?.startsWith("demo:") ? "this demo persona" : "your wallet address"} and shown on every project you join.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-3 sm:grid-cols-2">
