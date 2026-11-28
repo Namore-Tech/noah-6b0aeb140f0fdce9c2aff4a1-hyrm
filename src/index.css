@@ -44,6 +44,7 @@ Semantic provenance colors stay consistent across themes:
     --pulse: 262 52% 54%;               /* QuestPulse: violet */
     --x402: 232 58% 56%;
     --ok: 152 58% 36%;
+    --warn: 34 90% 36%;                 /* status only: needs attention */
 
     /* chart categorical slots (validated: lightness band, chroma, CVD ΔE ≥ 8, contrast vs surface) */
     --opt-1: 204 74% 47%;
@@ -116,6 +117,7 @@ Semantic provenance colors stay consistent across themes:
     --pulse: 262 80% 76%;
     --x402: 230 90% 78%;
     --ok: 152 50% 58%;
+    --warn: 38 82% 60%;
 
     --opt-1: 203 79% 58%;
     --opt-2: 19 72% 54%;

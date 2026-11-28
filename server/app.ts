@@ -3,8 +3,9 @@ import cors from "cors";
 import crypto from "node:crypto";
 import type { Store } from "./store";
 import { AuthService } from "./auth";
+import { MemoryBlobStore, contentMatchesType, type BlobStore } from "./blobs";
 import { createX402, newReceipt, paidCatalog, type X402Config } from "./x402";
-import { DomainError, isCommandName, runCommand } from "../shared/domain";
+import { DOCUMENT_RULES, DomainError, documentMimeFor, isPublicCommandName, runCommand } from "../shared/domain";
 import { buildPublicState } from "../shared/view";
 import { analyzeProject, marketResearch } from "../shared/agents";
 
@@ -12,6 +13,7 @@ export interface AppOptions {
   store: Store;
   x402: X402Config;
   auth?: AuthService;
+  blobs?: BlobStore;
   corsOrigins?: string[];
   now?: () => Date;
   llm?: { apiKey: string; model: string } | null;
@@ -20,6 +22,7 @@ export interface AppOptions {
 export function createApp(opts: AppOptions) {
   const { store } = opts;
   const auth = opts.auth ?? new AuthService();
+  const blobs = opts.blobs ?? new MemoryBlobStore();
   const now = opts.now ?? (() => new Date());
   const app = express();
   app.disable("x-powered-by");
@@ -33,6 +36,14 @@ export function createApp(opts: AppOptions) {
   app.use(express.json({ limit: "200kb" }));
 
   const actorOf = (req: Request) => auth.resolve(req.header("authorization"));
+  const fail = (res: Response, e: unknown) => {
+    if (e instanceof DomainError) {
+      res.status(e.status).json({ error: e.code, message: e.message });
+      return;
+    }
+    console.error(e);
+    res.status(500).json({ error: "INTERNAL", message: "Unexpected server error" });
+  };
   const x402 = createX402(opts.x402, store);
 
   // ------------------------------------------------------------- meta
@@ -40,6 +51,8 @@ export function createApp(opts: AppOptions) {
     res.json({
       ok: true,
       store: store.kind,
+      sessions: auth.kind,
+      documents: blobs.kind,
       x402: { enabled: x402.enabled, network: opts.x402.network, missing: x402.missing },
       llm: !!opts.llm,
       time: now().toISOString(),
@@ -58,32 +71,34 @@ export function createApp(opts: AppOptions) {
   });
 
   // ------------------------------------------------------------- auth (wallet message signature)
-  app.post("/api/auth/nonce", (req, res) => {
+  app.post("/api/auth/nonce", async (req, res) => {
     try {
-      res.json(auth.issueNonce(String(req.body?.wallet ?? "")));
+      res.json(await auth.issueNonce(String(req.body?.wallet ?? "")));
     } catch (e: any) {
+      if (/^Supabase/.test(e?.message)) return fail(res, e);
       res.status(400).json({ error: "INVALID_INPUT", message: e.message });
     }
   });
-  app.post("/api/auth/verify", (req, res) => {
+  app.post("/api/auth/verify", async (req, res) => {
     try {
-      const token = auth.verify(String(req.body?.wallet ?? ""), String(req.body?.nonce ?? ""), String(req.body?.signature ?? ""));
+      const token = await auth.verify(String(req.body?.wallet ?? ""), String(req.body?.nonce ?? ""), String(req.body?.signature ?? ""));
       res.json({ token, wallet: req.body.wallet });
     } catch (e: any) {
+      if (/^Supabase/.test(e?.message)) return fail(res, e);
       res.status(401).json({ error: "UNAUTHENTICATED", message: e.message });
     }
   });
-  app.post("/api/auth/logout", (req, res) => {
-    auth.revoke(req.header("authorization"));
+  app.post("/api/auth/logout", async (req, res) => {
+    await auth.revoke(req.header("authorization")).catch((e) => console.error(e));
     res.json({ ok: true });
   });
-  app.get("/api/auth/me", (req, res) => res.json({ wallet: actorOf(req) }));
+  app.get("/api/auth/me", async (req, res) => res.json({ wallet: await actorOf(req) }));
 
   // ------------------------------------------------------------- off-chain app data
   app.get("/api/state", async (req, res, next) => {
     try {
       const db = await store.read();
-      res.json(buildPublicState(db, actorOf(req), now()));
+      res.json(buildPublicState(db, await actorOf(req), now()));
     } catch (e) {
       next(e);
     }
@@ -91,27 +106,89 @@ export function createApp(opts: AppOptions) {
 
   app.post("/api/commands/:name", async (req: Request<{ name: string }>, res: Response) => {
     const name = req.params.name;
-    if (!isCommandName(name)) {
+    if (!isPublicCommandName(name)) {
       res.status(404).json({ error: "UNKNOWN_COMMAND", message: `Unknown command ${name}` });
       return;
     }
-    const actorId = actorOf(req);
+    const actorId = await actorOf(req);
     try {
       const result = await store.mutate((db) => runCommand(name, { db, actorId, now: now(), newId: () => crypto.randomUUID() }, req.body ?? {}));
       res.json({ ok: true, result });
     } catch (e) {
-      if (e instanceof DomainError) {
-        res.status(e.status).json({ error: e.code, message: e.message });
+      fail(res, e);
+    }
+  });
+
+  // ------------------------------------------------------------- project documents
+  // Upload: raw request body, file name in the X-File-Name header (URI-encoded). The file is
+  // stored first, then registered; it stays private to the uploader until attached to a project.
+  app.post("/api/documents", express.raw({ type: () => true, limit: DOCUMENT_RULES.maxBytes }), async (req, res) => {
+    const actorId = await actorOf(req);
+    if (!actorId) {
+      res.status(401).json({ error: "UNAUTHENTICATED", message: "Sign in to upload documents" });
+      return;
+    }
+    let name = "";
+    try {
+      name = decodeURIComponent(String(req.header("x-file-name") ?? ""));
+    } catch {
+      /* falls through to validation */
+    }
+    const mime = documentMimeFor(name);
+    const bytes = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (!mime) {
+      res.status(400).json({ error: "INVALID_INPUT", message: "Upload a PDF, DOCX, Markdown, text or image file" });
+      return;
+    }
+    if (!bytes.length) {
+      res.status(400).json({ error: "INVALID_INPUT", message: "The file is empty" });
+      return;
+    }
+    if (!contentMatchesType(bytes, mime)) {
+      res.status(400).json({ error: "INVALID_INPUT", message: `${name} doesn't look like a valid ${name.split(".").pop()?.toUpperCase()} file` });
+      return;
+    }
+    const id = crypto.randomUUID();
+    const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+    try {
+      // Validate (auth, profile, quota) before spending storage, then store, then commit.
+      runCommand("registerDocument", { db: await store.read(), actorId, now: now(), newId: () => id }, { id, name, size: bytes.length, sha256 });
+      await blobs.put(id, bytes, mime);
+      const doc = await store.mutate((db) => runCommand("registerDocument", { db, actorId, now: now(), newId: () => id }, { id, name, size: bytes.length, sha256 }));
+      res.status(201).json({ ok: true, result: doc });
+    } catch (e) {
+      fail(res, e);
+    }
+  });
+
+  app.get("/api/documents/:id", async (req: Request<{ id: string }>, res: Response) => {
+    try {
+      const db = await store.read();
+      const doc = db.documents?.find((d) => d.id === req.params.id);
+      // Attached documents are part of a public brief; unattached uploads are private to the uploader.
+      if (!doc || (doc.projectId === null && doc.uploadedBy !== (await actorOf(req)))) {
+        res.status(404).json({ error: "NOT_FOUND", message: "Document not found" });
         return;
       }
-      console.error(e);
-      res.status(500).json({ error: "INTERNAL", message: "Unexpected server error" });
+      const bytes = doc.inline !== undefined ? Buffer.from(doc.inline, "utf8") : await blobs.get(doc.id);
+      if (!bytes) {
+        res.status(404).json({ error: "NOT_FOUND", message: "The file for this document is missing" });
+        return;
+      }
+      res.setHeader("Content-Type", doc.mime.startsWith("text/") ? `${doc.mime}; charset=utf-8` : doc.mime);
+      res.setHeader("Content-Disposition", `${req.query.inline === "1" && doc.mime.startsWith("image/") ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(doc.name)}`);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+      res.setHeader("Cache-Control", doc.projectId ? "public, max-age=300" : "private, no-store");
+      res.send(bytes);
+    } catch (e) {
+      fail(res, e);
     }
   });
 
   // ------------------------------------------------------------- x402 paid resources
   app.get("/api/x402/receipts", async (req, res) => {
-    const actor = actorOf(req);
+    const actor = await actorOf(req);
     if (!actor) {
       res.status(401).json({ error: "UNAUTHENTICATED", message: "Sign in to view receipts" });
       return;
@@ -134,7 +211,7 @@ export function createApp(opts: AppOptions) {
       res.status(503).json({ error: "x402_unavailable", message: "Payments are temporarily unavailable (facilitator unreachable). The resource was not served and nothing was charged." });
       return;
     }
-    const userId = actorOf(req) ?? undefined;
+    const userId = (await actorOf(req)) ?? undefined;
     const accepted = res.locals.x402Accepted;
     const claimed = await store.mutate((db) => {
       const prior = db.receipts.find((r) => r.payloadHash === hash);

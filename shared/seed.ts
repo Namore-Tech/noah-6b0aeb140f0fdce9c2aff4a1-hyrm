@@ -5,6 +5,7 @@
  */
 import type { Database } from "./types";
 import { emptyDatabase, runCommand, type CommandName, type Ctx } from "./domain";
+import { sha256Hex } from "./sha256";
 
 const DAY = 86_400_000;
 
@@ -20,6 +21,33 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
     db = out.db;
     return out.result;
   };
+  // Every project needs a brief document; demo projects get a generated Markdown brief stored inline.
+  const withBrief = (actor: string, input: any) => {
+    const text = [
+      `# ${input.title}`,
+      "",
+      input.summary,
+      "",
+      "## Problem",
+      input.problem,
+      "",
+      "## Scope",
+      input.description,
+      "",
+      "## Goals",
+      ...input.goals.map((g: string) => `- ${g}`),
+      "",
+      "## Deliverables",
+      ...input.deliverables.map((d: any) => `- ${d.title}${d.required ? " (required)" : ""}: ${d.description}`),
+      "",
+      "_Demo content: this brief was generated for a demo project._",
+      "",
+    ].join("\n");
+    const name = `${input.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-brief.md`;
+    const doc = run(actor, "registerDocument", { name, size: new TextEncoder().encode(text).length, sha256: sha256Hex(text) }, 0);
+    db.documents.find((d) => d.id === doc.id)!.inline = text;
+    return { ...input, documentIds: [doc.id] };
+  };
   const at = (days: number) => new Date(now.getTime() + days * DAY).toISOString();
 
   const personas = [
@@ -33,7 +61,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
   for (const p of personas) run(p.id, "upsertProfile", p, 0);
 
   // ---- Project 1: open, active team, forecasts
-  const p1 = run("demo:amara", "createProject", {
+  const p1 = run("demo:amara", "createProject", withBrief("demo:amara", {
     title: "Treasury Pulse — DAO spend dashboard",
     summary: "An open-source dashboard that shows where a Solana DAO's treasury goes, week by week.",
     description:
@@ -58,7 +86,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
       { title: "Dashboard MVP", description: "Weekly spend chart and category table", dueDate: at(6) },
       { title: "Embed + docs", description: "Embeddable widget and setup docs", dueDate: at(15) },
     ],
-  }).id as string;
+  })).id as string;
 
   run("demo:kenji", "joinProject", { projectId: p1, contribution: "Indexer service and data model" });
   run("demo:tunde", "joinProject", { projectId: p1, contribution: "Transfer categorization rules" });
@@ -106,7 +134,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
   run("demo:amara", "resolveForecast", { forecastId: f0, optionId: f0o[0].id, note: "Backfill run completed and was posted in the project README (demo)." }, 1);
 
   // ---- Project 2: restricted, pending request, submission
-  const p2 = run("demo:kenji", "createProject", {
+  const p2 = run("demo:kenji", "createProject", withBrief("demo:kenji", {
     title: "Anchor Audit Checklist CLI",
     summary: "A CLI that runs a security checklist against Anchor programs and outputs a review report.",
     description:
@@ -129,7 +157,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
       { title: "Rule engine", description: "Parser + first 5 rules", dueDate: at(10) },
       { title: "Report + CI", description: "Markdown report and CI example", dueDate: at(22) },
     ],
-  }).id as string;
+  })).id as string;
   run("demo:mei", "joinProject", { projectId: p2, message: "I can write rule docs and the report template.", contribution: "Docs and report template" });
   const meiReq = db.memberships.find((m) => m.profileId === "demo:mei" && m.projectId === p2)!;
   run("demo:kenji", "decideRequest", { membershipId: meiReq.id, approve: true });
@@ -152,7 +180,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
   });
 
   // ---- Project 3: open, early, no team yet
-  const p3 = run("demo:lucia", "createProject", {
+  const p3 = run("demo:lucia", "createProject", withBrief("demo:lucia", {
     title: "Proof-of-Build badges",
     summary: "Shareable badges that prove a builder shipped a project, linked to verifiable submissions.",
     description:
@@ -171,7 +199,7 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
     plannedRewardSol: 1.5,
     links: {},
     milestones: [{ title: "Badge designs", description: "All statuses designed", dueDate: at(12) }],
-  }).id as string;
+  })).id as string;
   run("demo:omar", "follow", { projectId: p3 });
   run("demo:omar", "follow", { projectId: p1 });
 

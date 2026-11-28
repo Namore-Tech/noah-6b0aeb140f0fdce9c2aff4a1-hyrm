@@ -3,7 +3,7 @@
  * and the UI labels them that way. The paid research endpoints can optionally add an LLM
  * narrative on the server when ANTHROPIC_API_KEY is configured (see server/paid.ts).
  */
-import type { Database, Forecast, ID, Milestone, Profile, Project, PublicState, Submission } from "./types";
+import type { Database, Forecast, ID, Milestone, Profile, Project, ProjectDocument, PublicState, Submission } from "./types";
 import { effectiveForecastStatus } from "./domain";
 
 const DAY = 86_400_000;
@@ -305,4 +305,158 @@ export function marketResearch(db: Database, category: string | null, now: Date)
     skillDemand,
     topOpportunities,
   };
+}
+
+// ---------------------------------------------------------------- Project Review
+
+export type ReviewArea = "Brief" | "Documents" | "Deliverables" | "Milestones" | "Reward" | "Team";
+export type CheckStatus = "pass" | "warn" | "fail";
+
+export interface ProjectReviewCheck {
+  id: string;
+  area: ReviewArea;
+  status: CheckStatus;
+  title: string;
+  detail: string;
+}
+
+export interface ProjectReview {
+  projectId: ID;
+  generatedAt: string;
+  score: number;
+  verdict: "ready" | "needs_work" | "not_ready";
+  counts: Record<CheckStatus, number>;
+  checks: ProjectReviewCheck[];
+  /** The most useful fixes, in order. */
+  nextSteps: string[];
+}
+
+type ReviewDoc = Pick<ProjectDocument, "name" | "mime" | "size">;
+
+const MEASURABLE = /\d|pass(es|ing)?\b|deploy|merged|published|documented|tested|live|demo|release|tagged|endpoint|readme|ci\b/i;
+
+/**
+ * Reviews a project brief the way an experienced builder would before committing time:
+ * is the scope clear, can "done" be judged, does the timeline fit, is the reward real.
+ * Rule-based and deterministic; it reads document metadata (type, size), not their contents.
+ */
+export function reviewProject(
+  project: Project,
+  ctx: { now: Date; documents: ReviewDoc[]; pendingRequests?: number; participants?: number },
+): ProjectReview {
+  const checks: ProjectReviewCheck[] = [];
+  const add = (id: string, area: ReviewArea, status: CheckStatus, title: string, detail: string) => checks.push({ id, area, status, title, detail });
+  const days = (ms: number) => Math.round(ms / DAY);
+  const now = ctx.now.getTime();
+  const deadline = new Date(project.deadline).getTime();
+  const daysLeft = days(deadline - now);
+
+  // Brief
+  const descLen = project.description.trim().length;
+  add(
+    "description",
+    "Brief",
+    descLen >= 300 ? "pass" : descLen >= 120 ? "warn" : "fail",
+    descLen >= 300 ? "Description has enough detail" : "Description is thin",
+    descLen >= 300 ? `${descLen} characters of scope.` : `${descLen} characters. Builders need the scope, constraints and what's out of scope; aim for 300 or more.`,
+  );
+  add(
+    "problem",
+    "Brief",
+    project.problem.trim().length >= 60 ? "pass" : "warn",
+    project.problem.trim().length >= 60 ? "Problem statement is clear" : "Problem statement is short",
+    project.problem.trim().length >= 60 ? "Says who has the problem and why." : "Name who has the problem and why current tools fall short.",
+  );
+  const vagueGoals = project.goals.filter((g) => g.trim().length < 15);
+  add(
+    "goals",
+    "Brief",
+    project.goals.length >= 2 && !vagueGoals.length ? "pass" : "warn",
+    project.goals.length >= 2 && !vagueGoals.length ? `${project.goals.length} specific goals` : "Goals could be more specific",
+    vagueGoals.length ? `Expand: ${vagueGoals.map((g) => `“${g}”`).join(", ")}.` : project.goals.length < 2 ? "List at least two outcomes the project should achieve." : "Each goal names an outcome.",
+  );
+
+  // Documents
+  const docs = ctx.documents;
+  const textDocs = docs.filter((d) => !d.mime.startsWith("image/"));
+  add(
+    "documents",
+    "Documents",
+    docs.length ? "pass" : "fail",
+    docs.length ? `${docs.length} document${docs.length === 1 ? "" : "s"} attached` : "No documents attached",
+    docs.length ? docs.map((d) => d.name).join(", ") : "Every project needs at least one brief document.",
+  );
+  if (docs.length) {
+    add(
+      "documents-spec",
+      "Documents",
+      textDocs.length ? "pass" : "warn",
+      textDocs.length ? "Includes a written spec" : "Only images attached",
+      textDocs.length ? "A PDF, DOCX or Markdown file builders can read and quote." : "Add a written spec (PDF, DOCX or Markdown) alongside the images so requirements can be quoted in reviews.",
+    );
+    const tiny = textDocs.filter((d) => d.size < 400);
+    if (tiny.length) add("documents-size", "Documents", "warn", "A document looks nearly empty", `${tiny.map((d) => d.name).join(", ")} is under 400 bytes.`);
+  }
+
+  // Deliverables
+  const required = project.deliverables.filter((d) => d.required);
+  add("deliverables-required", "Deliverables", required.length ? "pass" : "fail", required.length ? `${required.length} required deliverable${required.length === 1 ? "" : "s"}` : "No required deliverables", required.length ? "Winners are judged against these." : "Mark at least one deliverable as required.");
+  const noCriteria = project.deliverables.filter((d) => d.description.trim().length < 25);
+  add(
+    "deliverables-criteria",
+    "Deliverables",
+    noCriteria.length === 0 ? "pass" : noCriteria.some((d) => d.required) ? "fail" : "warn",
+    noCriteria.length === 0 ? "Every deliverable says what done looks like" : "Acceptance notes are missing",
+    noCriteria.length === 0 ? "Each has acceptance notes." : `Add acceptance notes to: ${noCriteria.map((d) => d.title).join(", ")}.`,
+  );
+  const unmeasurable = required.filter((d) => d.description.trim().length >= 25 && !MEASURABLE.test(`${d.title} ${d.description}`));
+  if (unmeasurable.length) add("deliverables-measurable", "Deliverables", "warn", "Some criteria are hard to verify", `Make these checkable (a number, a link, a passing test): ${unmeasurable.map((d) => d.title).join(", ")}.`);
+
+  // Milestones and timeline
+  const ms = [...project.milestones].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const overdue = ms.filter((m) => m.status !== "done" && new Date(m.dueDate).getTime() < now);
+  if (!ms.length) add("milestones", "Milestones", "warn", "No milestones", "Milestones give builders checkpoints and QuestPulse something to forecast.");
+  else {
+    add("milestones", "Milestones", overdue.length ? "fail" : "pass", overdue.length ? `${overdue.length} milestone${overdue.length === 1 ? " is" : "s are"} overdue` : `${ms.length} milestone${ms.length === 1 ? "" : "s"} on schedule`, overdue.length ? `Re-plan: ${overdue.map((m) => m.title).join(", ")}.` : `Next: ${ms.find((m) => m.status !== "done")?.title ?? "all done"}.`);
+    const vague = ms.filter((m) => m.description.trim().length < 20);
+    if (vague.length) add("milestones-criteria", "Milestones", "warn", "Milestones need acceptance criteria", `Describe what counts as done for: ${vague.map((m) => m.title).join(", ")}.`);
+    const created = new Date(project.createdAt).getTime();
+    const first = new Date(ms[0].dueDate).getTime();
+    if (ms.length >= 1 && deadline > created && (first - created) / (deadline - created) > 0.6) add("milestones-first", "Milestones", "warn", "First checkpoint comes late", "The first milestone is past 60% of the timeline. An earlier checkpoint catches problems sooner.");
+  }
+  const perDeliverable = required.length ? daysLeft / required.length : daysLeft;
+  if (project.status === "open" || project.status === "in_progress") {
+    add(
+      "timeline",
+      "Milestones",
+      daysLeft < 0 ? "fail" : perDeliverable < 3 ? "warn" : "pass",
+      daysLeft < 0 ? "Deadline has passed" : perDeliverable < 3 ? "Timeline is tight" : `${daysLeft} days to the deadline`,
+      daysLeft < 0 ? "Extend the deadline or close the project." : perDeliverable < 3 ? `About ${perDeliverable.toFixed(1)} days per required deliverable.` : `About ${Math.round(perDeliverable)} days per required deliverable.`,
+    );
+  }
+
+  // Reward
+  if (project.plannedRewardSol <= 0) add("reward", "Reward", "warn", "No reward stated", "Projects with a stated reward attract more builders. Set one, then fund it in escrow.");
+  else
+    add(
+      "reward",
+      "Reward",
+      project.onchain ? "pass" : "warn",
+      project.onchain ? "Reward is linked to an on-chain escrow" : "Reward isn't in escrow yet",
+      project.onchain ? `${project.plannedRewardSol} SOL planned; funding is shown from the escrow account itself.` : `${project.plannedRewardSol} SOL is a stated intention only. Builders see it as unfunded until you create and fund the escrow.`,
+    );
+
+  // Team
+  add("skills", "Team", project.skills.length >= 2 ? "pass" : "warn", project.skills.length >= 2 ? `${project.skills.length} skills listed` : "Too few skills listed", project.skills.length >= 2 ? project.skills.join(", ") : "List the skills you need so the Scout agent can match builders.");
+  if (required.length > project.maxParticipants * 3) add("capacity", "Team", "warn", "Many deliverables per builder", `${required.length} required deliverables for up to ${project.maxParticipants} builders.`);
+  if (ctx.pendingRequests) add("requests", "Team", "warn", `${ctx.pendingRequests} join request${ctx.pendingRequests === 1 ? "" : "s"} waiting`, "Approve or decline them so builders can start.");
+  if (!project.links.github && !project.links.docs) add("links", "Team", "warn", "No repository or docs link", "Link a repository or docs page so builders know where work happens.");
+
+  const counts = { pass: 0, warn: 0, fail: 0 } as Record<CheckStatus, number>;
+  checks.forEach((c) => counts[c.status]++);
+  const score = checks.length ? Math.round(((counts.pass + counts.warn * 0.5) / checks.length) * 100) : 0;
+  const verdict = counts.fail ? "not_ready" : score >= 80 ? "ready" : "needs_work";
+  const order: CheckStatus[] = ["fail", "warn"];
+  const nextSteps = order.flatMap((st) => checks.filter((c) => c.status === st).map((c) => c.detail)).slice(0, 4);
+  return { projectId: project.id, generatedAt: ctx.now.toISOString(), score, verdict, counts, checks, nextSteps };
 }

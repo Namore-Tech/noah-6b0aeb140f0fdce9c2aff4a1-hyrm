@@ -13,6 +13,10 @@ let n = 0;
 const newId = () => `id${++n}`;
 
 function run(actor: string | null, name: CommandName, input: unknown): any {
+  // Projects need a brief document; attach a freshly registered one unless the test passes its own.
+  if (name === "createProject" && input && typeof input === "object" && !("documentIds" in input) && actor && db.profiles.some((p) => p.id === actor)) {
+    input = { ...input, documentIds: [run(actor, "registerDocument", { name: "brief.pdf", size: 1200, sha256: "a".repeat(64) }).id] };
+  }
   const out = runCommand(name, { db, actorId: actor, now: new Date(clock), newId }, input);
   db = out.db;
   return out.result;
@@ -55,6 +59,52 @@ beforeEach(() => {
   db = emptyDatabase();
   clock = Date.UTC(2026, 10, 1, 12);
   for (const u of ["owner", "alice", "bob", "carol", "dave"]) run(u, "upsertProfile", { username: u, displayName: u.toUpperCase() });
+});
+
+describe("project documents", () => {
+  const doc = (actor: string, name = "spec.pdf") => run(actor, "registerDocument", { name, size: 2048, sha256: "b".repeat(64) }).id as string;
+
+  it("publishing requires at least one document uploaded by the owner", () => {
+    expectCode(() => run("owner", "createProject", baseProject({ documentIds: [] })), "DOCUMENTS_REQUIRED");
+    expectCode(() => run("owner", "createProject", baseProject({ documentIds: [doc("alice")] })), "NOT_FOUND");
+    const d = doc("owner");
+    const { id } = run("owner", "createProject", baseProject({ documentIds: [d] }));
+    expect(db.documents.find((x) => x.id === d)?.projectId).toBe(id);
+    // a document can only belong to one project
+    expectCode(() => run("owner", "createProject", baseProject({ documentIds: [d] })), "INVALID_STATE");
+  });
+
+  it("only allowed file types; unattached uploads stay private to the uploader", () => {
+    expectCode(() => run("owner", "registerDocument", { name: "run.exe", size: 10, sha256: "c".repeat(64) }), "INVALID_INPUT");
+    expectCode(() => run("owner", "registerDocument", { name: "big.pdf", size: 11 * 1024 * 1024, sha256: "c".repeat(64) }), "INVALID_INPUT");
+    expectCode(() => run(null, "registerDocument", { name: "a.pdf", size: 10, sha256: "c".repeat(64) }), "UNAUTHENTICATED");
+    const d = doc("owner", "notes.md");
+    expect(buildPublicState(db, "alice", new Date(clock)).documents.some((x) => x.id === d)).toBe(false);
+    expect(buildPublicState(db, "owner", new Date(clock)).documents.some((x) => x.id === d)).toBe(true);
+  });
+
+  it("owners add and remove documents but can never drop to zero", () => {
+    const first = doc("owner");
+    const { id } = run("owner", "createProject", baseProject({ documentIds: [first] }));
+    expectCode(() => run("owner", "removeProjectDocument", { projectId: id, documentId: first }), "DOCUMENTS_REQUIRED");
+    expectCode(() => run("alice", "addProjectDocuments", { projectId: id, documentIds: [doc("alice")] }), "FORBIDDEN");
+    const second = doc("owner", "design.png");
+    run("owner", "addProjectDocuments", { projectId: id, documentIds: [second] });
+    run("owner", "removeProjectDocument", { projectId: id, documentId: first });
+    expect(db.documents.filter((x) => x.projectId === id).map((x) => x.id)).toEqual([second]);
+    // attached documents are public
+    expect(buildPublicState(db, null, new Date(clock)).documents.map((x) => x.id)).toContain(second);
+  });
+
+  it("demo projects ship with an inline brief", () => {
+    const demo = createDemoDatabase(new Date(clock));
+    for (const p of demo.projects) {
+      const docs = demo.documents.filter((d) => d.projectId === p.id);
+      expect(docs.length).toBeGreaterThan(0);
+      expect(docs[0].inline).toContain(p.title);
+    }
+    expect(buildPublicState(demo, null, new Date(clock)).documents.every((d) => !("inline" in d))).toBe(true);
+  });
 });
 
 describe("profiles", () => {
@@ -215,5 +265,36 @@ describe("demo seed + agents", () => {
     const drafts = draftMilestones(p, { now: new Date(clock) });
     expect(drafts.every((d) => d.dueDate <= p.deadline)).toBe(true);
     expect(analyzeProject(seeded, p.id, new Date(clock))?.health.score).toBeTypeOf("number");
+  });
+});
+
+describe("Project Review agent", () => {
+  it("flags missing documents and criteria as blocking, and passes a complete brief", async () => {
+    const { reviewProject } = await import("../shared/agents");
+    const { id } = run("owner", "createProject", baseProject());
+    const p = db.projects.find((x) => x.id === id)!;
+    const now = new Date(clock);
+    const bare = reviewProject(p, { now, documents: [] });
+    expect(bare.verdict).toBe("not_ready");
+    expect(bare.checks.find((c) => c.id === "documents")?.status).toBe("fail");
+    expect(bare.checks.find((c) => c.id === "deliverables-criteria")?.status).toBe("fail"); // "Docs" has a 11-char note
+    expect(bare.nextSteps.length).toBeGreaterThan(0);
+
+    const good = reviewProject(
+      {
+        ...p,
+        description: "x".repeat(320),
+        problem: "Treasury stewards can't see weekly spend without exporting CSVs by hand every Monday.",
+        goals: ["Weekly spend chart per category", "Embeddable widget for forums"],
+        deliverables: p.deliverables.map((d) => ({ ...d, required: true, description: "Deployed endpoint with README and 5 passing tests" })),
+        milestones: p.milestones.map((m) => ({ ...m, dueDate: new Date(clock + 3 * DAY).toISOString(), description: "Indexer live with a public demo link" })),
+        links: { github: "https://github.com/x/y" },
+        onchain: { programId: "p", projectPda: "pda", requestId: "1", initTx: "sig" } as any,
+      },
+      { now, documents: [{ name: "spec.pdf", mime: "application/pdf", size: 50_000 }] },
+    );
+    expect(good.counts.fail).toBe(0);
+    expect(good.verdict).toBe("ready");
+    expect(good.score).toBeGreaterThanOrEqual(80);
   });
 });

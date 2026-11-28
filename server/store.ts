@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Database } from "../shared/types";
-import { emptyDatabase } from "../shared/domain";
+import { emptyDatabase, normalizeDatabase } from "../shared/domain";
 import { createDemoDatabase } from "../shared/seed";
 
 /**
@@ -62,7 +62,7 @@ export class FileStore extends SerializedStore {
   protected async load() {
     if (this.cache) return this.cache;
     try {
-      this.cache = JSON.parse(await fs.readFile(this.file, "utf8")) as Database;
+      this.cache = normalizeDatabase(JSON.parse(await fs.readFile(this.file, "utf8")) as Database);
     } catch (e: any) {
       if (e?.code !== "ENOENT") throw e;
       this.cache = this.seedDemo ? createDemoDatabase() : emptyDatabase();
@@ -82,7 +82,7 @@ export class FileStore extends SerializedStore {
 // ------------------------------------------------------------------ Supabase
 
 export type CollectionName = Exclude<keyof Database, "version">;
-export const COLLECTIONS: CollectionName[] = ["profiles", "projects", "teams", "memberships", "submissions", "activities", "forecasts", "votes", "receipts", "txRecords", "follows"];
+export const COLLECTIONS: CollectionName[] = ["profiles", "projects", "teams", "memberships", "submissions", "activities", "forecasts", "votes", "receipts", "txRecords", "follows", "documents"];
 
 export interface RecordRow {
   collection: CollectionName;

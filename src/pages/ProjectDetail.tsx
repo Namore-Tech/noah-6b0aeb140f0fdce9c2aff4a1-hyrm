@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Bell, BellOff, BookOpen, CalendarClock, Github, Globe, MonitorPlay, Target, UserPlus, LogOut, Flag, Users } from "lucide-react";
+import { ArrowLeft, ClipboardList, Bell, BellOff, BookOpen, CalendarClock, Github, Globe, MonitorPlay, Target, UserPlus, LogOut, Flag, Users } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +16,7 @@ import { QuestPulseSection, ForecastCard } from "@/components/bp/project/QuestPu
 import { OnchainPanel, useOnchainProject } from "@/components/bp/project/OnchainPanel";
 import { SubmissionsSection } from "@/components/bp/project/SubmissionsSection";
 import { MilestonesSection } from "@/components/bp/project/MilestonesSection";
+import { ProjectDocuments } from "@/components/bp/project/Documents";
 import { activeMembersOf, deadlineLabel, fmtDate, forecastsOf, myMembership, participantCount, profileById, progressOf, submissionsOf, teamsOf, timeAgo } from "@/lib/selectors";
 import { lamportsToSol } from "@/lib/solana/program";
 import type { Project, ProjectStatus, PublicState } from "@shared/types";
@@ -212,6 +213,11 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+        <Button variant="outline" asChild className="gap-1.5">
+          <Link to={`/agents?agent=project-review&project=${project.id}`}>
+            <ClipboardList className="h-4 w-4" strokeWidth={1.5} /> Review project
+          </Link>
+        </Button>
         {me && !isOwner && (
           <Button variant="outline" size="icon" aria-label={following ? "Unfollow project" : "Follow project"} title={following ? "Unfollow" : "Follow"} onClick={() => run("follow", { projectId: project.id, follow: !following }, { success: following ? "Unfollowed" : "Following project" })}>
             {following ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
@@ -315,6 +321,8 @@ function ProofStrip({ project, state, onTab }: { project: Project; state: Public
 }
 
 function Overview({ project, state, onTab }: { project: Project; state: PublicState; onTab: (t: string) => void }) {
+  const { actorId } = useData();
+  const canManage = !!actorId && (actorId === project.ownerId || project.moderatorIds.includes(actorId));
   const members = activeMembersOf(state, project.id);
   const teams = teamsOf(state, project.id);
   const openForecast = forecastsOf(state, project.id).find((f) => f.status === "open");
@@ -349,6 +357,8 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
             </div>
           </div>
         </section>
+
+        <ProjectDocuments projectId={project.id} canManage={canManage} />
 
         <section className="glass rounded-2xl p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between">

@@ -1,6 +1,7 @@
-import type { PublicState } from "@shared/types";
+import type { ProjectDocument, PublicState } from "@shared/types";
 import type { CommandName } from "@shared/domain";
-import { DomainError, runCommand } from "@shared/domain";
+import { DOCUMENT_RULES, DomainError, documentMimeFor, normalizeDatabase, runCommand } from "@shared/domain";
+import { contentMatchesType } from "@shared/fileTypes";
 import { buildPublicState } from "@shared/view";
 import { createDemoDatabase } from "@shared/seed";
 import type { Database } from "@shared/types";
@@ -21,6 +22,20 @@ export interface DataAdapter {
   getState(actorId: string | null): Promise<PublicState>;
   command<T = any>(name: CommandName, input: unknown, actorId: string | null): Promise<T>;
   authToken(wallet: string | null): string | null;
+  uploadDocument(file: File, actorId: string | null): Promise<ProjectDocument>;
+  /** Fetches a document's bytes (with the session, so private uploads work too). */
+  fetchDocument(doc: Pick<ProjectDocument, "id" | "name" | "mime">, actorId: string | null): Promise<Blob>;
+}
+
+/** Same checks the server runs, so obviously wrong files fail before they're uploaded. */
+export async function checkDocumentFile(file: File): Promise<{ mime: string; bytes: Uint8Array }> {
+  const mime = documentMimeFor(file.name);
+  if (!mime) throw new AdapterError("INVALID_INPUT", `${file.name}: upload a PDF, DOCX, Markdown, text or image file`);
+  if (file.size === 0) throw new AdapterError("INVALID_INPUT", `${file.name} is empty`);
+  if (file.size > DOCUMENT_RULES.maxBytes) throw new AdapterError("INVALID_INPUT", `${file.name} is larger than 10 MB`);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!contentMatchesType(bytes, mime)) throw new AdapterError("INVALID_INPUT", `${file.name} doesn't look like a valid ${file.name.split(".").pop()?.toUpperCase()} file`);
+  return { mime, bytes };
 }
 
 // ------------------------------------------------------------ API adapter (persistent backend)
@@ -89,6 +104,35 @@ export class ApiAdapter implements DataAdapter {
     return ok;
   }
 
+  async uploadDocument(file: File, actorId: string | null): Promise<ProjectDocument> {
+    const { mime, bytes } = await checkDocumentFile(file);
+    const t = this.authToken(actorId);
+    let r: Response;
+    try {
+      r = await fetch(`${API_URL}/api/documents`, {
+        method: "POST",
+        headers: { "Content-Type": mime, "X-File-Name": encodeURIComponent(file.name), ...(t ? { Authorization: `Bearer ${t}` } : {}) },
+        body: bytes,
+      });
+    } catch {
+      throw new AdapterError("NETWORK", "Cannot reach the BuildProof API");
+    }
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      if (r.status === 401 && actorId) this.clearSession(actorId);
+      throw new AdapterError(body.error ?? "ERROR", body.message ?? (r.status === 413 ? `${file.name} is larger than 10 MB` : `Upload failed (${r.status})`), r.status);
+    }
+    return body.result as ProjectDocument;
+  }
+
+  async fetchDocument(doc: Pick<ProjectDocument, "id" | "name">, actorId: string | null): Promise<Blob> {
+    const t = this.authToken(actorId);
+    const r = await fetch(`${API_URL}/api/documents/${encodeURIComponent(doc.id)}`, { headers: t ? { Authorization: `Bearer ${t}` } : {} }).catch(() => null);
+    if (!r) throw new AdapterError("NETWORK", "Cannot reach the BuildProof API");
+    if (!r.ok) throw new AdapterError("NOT_FOUND", (await r.json().catch(() => ({}))).message ?? `Could not open ${doc.name}`, r.status);
+    return r.blob();
+  }
+
   clearSession(wallet: string) {
     try {
       localStorage.removeItem(TOKEN_KEY(wallet));
@@ -119,7 +163,7 @@ export class DemoAdapter implements DataAdapter {
     if (this.memory) return this.memory;
     try {
       const raw = localStorage.getItem(DEMO_KEY);
-      if (raw) return (this.memory = JSON.parse(raw));
+      if (raw) return (this.memory = normalizeDatabase(JSON.parse(raw)));
     } catch {
       /* storage unavailable */
     }
@@ -152,8 +196,69 @@ export class DemoAdapter implements DataAdapter {
     }
   }
 
+  async uploadDocument(file: File, actorId: string | null): Promise<ProjectDocument> {
+    const { bytes } = await checkDocumentFile(file);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const sha256 = Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
+    const id = crypto.randomUUID();
+    // Validate first (signed in, profile, quota), then keep the bytes in this browser, then commit.
+    try {
+      runCommand("registerDocument", { db: this.load(), actorId, now: new Date(), newId: () => id }, { id, name: file.name, size: bytes.length, sha256 });
+    } catch (e) {
+      if (e instanceof DomainError) throw new AdapterError(e.code, e.message, e.status);
+      throw e;
+    }
+    await demoBlobs.put(id, bytes);
+    return this.command<ProjectDocument>("registerDocument", { id, name: file.name, size: bytes.length, sha256 }, actorId);
+  }
+
+  async fetchDocument(doc: Pick<ProjectDocument, "id" | "name" | "mime">): Promise<Blob> {
+    const stored = this.load().documents.find((d) => d.id === doc.id);
+    if (stored?.inline !== undefined) return new Blob([stored.inline], { type: `${doc.mime}; charset=utf-8` });
+    const bytes = await demoBlobs.get(doc.id);
+    if (!bytes) throw new AdapterError("NOT_FOUND", `${doc.name} isn't stored in this browser. Demo files stay on the device that uploaded them`, 404);
+    return new Blob([bytes as BlobPart], { type: doc.mime });
+  }
+
   reset() {
     this.memory = createDemoDatabase();
     this.save(this.memory);
   }
 }
+
+// Demo uploads: file bytes in IndexedDB (localStorage is too small); falls back to memory.
+const demoBlobs = (() => {
+  const memory = new Map<string, Uint8Array>();
+  let dbp: Promise<IDBDatabase | null> | null = null;
+  const open = () =>
+    (dbp ??= new Promise((resolve) => {
+      try {
+        const req = indexedDB.open("buildproof-demo-files", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("files");
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    }));
+  const tx = async <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T | undefined> => {
+    const db = await open();
+    if (!db) return undefined;
+    return new Promise((resolve, reject) => {
+      const req = fn(db.transaction("files", mode).objectStore("files"));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  };
+  return {
+    async put(id: string, bytes: Uint8Array) {
+      memory.set(id, bytes);
+      await tx("readwrite", (s) => s.put(bytes, id)).catch(() => undefined);
+    },
+    async get(id: string): Promise<Uint8Array | null> {
+      if (memory.has(id)) return memory.get(id)!;
+      const v = await tx<Uint8Array>("readonly", (s) => s.get(id)).catch(() => undefined);
+      return v ?? null;
+    },
+  };
+})();

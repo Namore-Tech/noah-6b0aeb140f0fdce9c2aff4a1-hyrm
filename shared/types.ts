@@ -89,6 +89,25 @@ export interface Project {
   isDemo: boolean;
 }
 
+/**
+ * A file attached to a project brief (spec, design, research...). Every project needs at
+ * least one. The bytes live in blob storage (Supabase Storage or local disk); this record
+ * holds metadata only. `inline` carries the text of small seeded demo briefs.
+ */
+export interface ProjectDocument {
+  id: ID;
+  /** null until attached to a project; unattached uploads are visible only to their uploader. */
+  projectId: ID | null;
+  name: string;
+  mime: string;
+  size: number;
+  sha256: string;
+  uploadedBy: ID;
+  uploadedAt: ISODate;
+  inline?: string;
+  isDemo: boolean;
+}
+
 export interface Team {
   id: ID;
   projectId: ID;
@@ -137,6 +156,8 @@ export interface Submission {
 export type ActivityType =
   | "project_created"
   | "project_updated"
+  | "document_added"
+  | "document_removed"
   | "member_joined"
   | "member_requested"
   | "member_approved"
@@ -264,6 +285,7 @@ export interface Database {
   receipts: X402Receipt[];
   txRecords: OnchainTxRecord[];
   follows: Follow[];
+  documents: ProjectDocument[];
 }
 
 // ---------- Public view (what clients receive) ----------
@@ -290,5 +312,6 @@ export interface PublicState {
   myReceipts: X402Receipt[];
   txRecords: OnchainTxRecord[];
   follows: Follow[];
+  documents: Omit<ProjectDocument, "inline">[];
   serverTime: ISODate;
 }

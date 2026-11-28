@@ -12,6 +12,8 @@ import { useData } from "@/lib/data/DataProvider";
 import { CATEGORIES, fmtDate } from "@/lib/selectors";
 import { draftMilestones } from "@shared/agents";
 import { ProfileDialog } from "@/components/bp/ProfileDialog";
+import { DocumentUploader } from "@/components/bp/project/Documents";
+import type { ProjectDocument } from "@shared/types";
 
 interface DeliverableDraft {
   title: string;
@@ -51,6 +53,8 @@ export default function NewProject() {
   });
   const [deliverables, setDeliverables] = useState<DeliverableDraft[]>([{ title: "", description: "", required: true }]);
   const [milestones, setMilestones] = useState<MilestoneForm[]>([]);
+  const [documents, setDocuments] = useState<Omit<ProjectDocument, "inline">[]>([]);
+  const [docsError, setDocsError] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   const deadlineIso = new Date(`${f.deadline}T23:59:00`).toISOString();
 
@@ -78,6 +82,12 @@ export default function NewProject() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!documents.length) {
+      setDocsError(true);
+      document.getElementById("np-docs-upload")?.focus();
+      document.getElementById("np-docs-upload")?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     setSaving(true);
     const res = await run<{ id: string }>(
       "createProject",
@@ -94,6 +104,7 @@ export default function NewProject() {
         maxParticipants: Number(f.maxParticipants),
         plannedRewardSol: Number(f.plannedRewardSol),
         links: { github: f.github, site: f.site, demo: f.demo, docs: f.docs },
+        documentIds: documents.map((d) => d.id),
         deliverables: deliverables.filter((d) => d.title.trim()),
         milestones: milestones.filter((m) => m.title.trim()).map((m) => ({ ...m, dueDate: new Date(Math.min(new Date(`${m.dueDate}T23:59:00`).getTime(), new Date(deadlineIso).getTime())).toISOString() })),
       },
@@ -128,6 +139,24 @@ export default function NewProject() {
         <Field id="np-desc" label="Detailed description">
           <Textarea id="np-desc" rows={6} value={f.description} onChange={set("description")} required minLength={20} />
         </Field>
+        <div className="space-y-1.5">
+          <Label htmlFor="np-docs-upload">Brief documents</Label>
+          <p className="text-xs text-muted-foreground">Required. Attach at least one file builders can read before they join: a spec, design, research notes or a wireframe.</p>
+          <DocumentUploader
+            id="np-docs-upload"
+            value={documents}
+            invalid={docsError}
+            onChange={(d) => {
+              setDocuments(d);
+              if (d.length) setDocsError(false);
+            }}
+          />
+          {docsError && (
+            <p className="text-sm text-destructive" role="alert">
+              Attach at least one document to publish
+            </p>
+          )}
+        </div>
         <Field id="np-goals" label="Goals" hint="One per line.">
           <Textarea id="np-goals" rows={3} value={f.goals} onChange={set("goals")} required />
         </Field>

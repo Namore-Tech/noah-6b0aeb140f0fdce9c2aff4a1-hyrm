@@ -23,6 +23,7 @@ import type {
   ParticipationMode,
   Profile,
   Project,
+  ProjectDocument,
   ProjectLinks,
   ProjectStatus,
   Submission,
@@ -65,7 +66,107 @@ export function emptyDatabase(): Database {
     receipts: [],
     txRecords: [],
     follows: [],
+    documents: [],
   };
+}
+
+/** Fills collections added after a database was first written (older JSON files, demo storage). */
+export function normalizeDatabase(db: Database): Database {
+  const empty = emptyDatabase();
+  for (const k of Object.keys(empty) as (keyof Database)[]) if ((db as any)[k] === undefined) (db as any)[k] = empty[k];
+  return db;
+}
+
+// ---------------------------------------------------------------- documents
+
+export const DOCUMENT_RULES = {
+  maxBytes: 10 * 1024 * 1024,
+  maxPerProject: 8,
+  /** extension -> mime. The server also checks the file's leading bytes. */
+  types: {
+    pdf: "application/pdf",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    md: "text/markdown",
+    txt: "text/plain",
+    png: "image/png",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    webp: "image/webp",
+  } as Record<string, string>,
+};
+
+export function documentMimeFor(name: string): string | null {
+  const ext = name.toLowerCase().split(".").pop() ?? "";
+  return DOCUMENT_RULES.types[ext] ?? null;
+}
+
+/** Commands only the server (or the demo adapter) may run, never via POST /api/commands. */
+export const INTERNAL_COMMANDS = new Set<string>(["registerDocument"]);
+
+function registerDocument(ctx: Ctx, raw: unknown) {
+  const owner = requireProfile(ctx);
+  const input = asObject(raw);
+  const name = str(input, "name", { min: 1, max: 160 }).replace(/[\\/\u0000-\u001f]/g, "_");
+  const mime = documentMimeFor(name);
+  if (!mime) throw new DomainError("INVALID_INPUT", "Upload a PDF, DOCX, Markdown, text or image file");
+  const size = num(input, "size", { min: 1, max: DOCUMENT_RULES.maxBytes, int: true });
+  const sha256 = str(input, "sha256", { min: 64, max: 64 });
+  if (ctx.db.documents.filter((d) => d.uploadedBy === owner.id && d.projectId === null).length >= 20) {
+    throw new DomainError("RATE_LIMITED", "You have 20 uploads not attached to a project yet. Use or discard them first", 429);
+  }
+  const doc: ProjectDocument = {
+    id: typeof input.id === "string" && input.id ? input.id : ctx.newId(),
+    projectId: null,
+    name,
+    mime,
+    size,
+    sha256,
+    uploadedBy: owner.id,
+    uploadedAt: ctx.now.toISOString(),
+    isDemo: owner.isDemo,
+  };
+  ctx.db.documents.push(doc);
+  return doc;
+}
+
+function attachDocuments(ctx: Ctx, project: Project, actor: ID, raw: unknown, opts: { min: number }) {
+  const ids = Array.isArray(raw) ? Array.from(new Set(raw.filter((x): x is string => typeof x === "string"))) : [];
+  if (ids.length < opts.min) throw new DomainError("DOCUMENTS_REQUIRED", "Attach at least one document to the project brief");
+  const attached = ctx.db.documents.filter((d) => d.projectId === project.id).length;
+  if (attached + ids.length > DOCUMENT_RULES.maxPerProject) throw new DomainError("INVALID_INPUT", `A project can have at most ${DOCUMENT_RULES.maxPerProject} documents`);
+  const docs = ids.map((id) => {
+    const d = ctx.db.documents.find((x) => x.id === id);
+    if (!d || d.uploadedBy !== actor) throw new DomainError("NOT_FOUND", "Document not found; upload it again", 404);
+    if (d.projectId) throw new DomainError("INVALID_STATE", `${d.name} is already attached to a project`, 409);
+    return d;
+  });
+  for (const d of docs) d.projectId = project.id;
+  return docs;
+}
+
+function addProjectDocuments(ctx: Ctx, raw: unknown) {
+  const actor = requireActor(ctx);
+  const input = asObject(raw);
+  const project = getProject(ctx, input.projectId);
+  if (!isModerator(project, actor)) throw new DomainError("FORBIDDEN", "Only the owner or moderators can add documents", 403);
+  const docs = attachDocuments(ctx, project, actor, input.documentIds, { min: 1 });
+  log(ctx, "document_added", `Added ${docs.map((d) => d.name).join(", ")} to “${project.title}”`, project.id);
+  return { ids: docs.map((d) => d.id) };
+}
+
+function removeProjectDocument(ctx: Ctx, raw: unknown) {
+  const actor = requireActor(ctx);
+  const input = asObject(raw);
+  const project = getProject(ctx, input.projectId);
+  if (!isModerator(project, actor)) throw new DomainError("FORBIDDEN", "Only the owner or moderators can remove documents", 403);
+  const doc = ctx.db.documents.find((d) => d.id === input.documentId && d.projectId === project.id);
+  if (!doc) throw new DomainError("NOT_FOUND", "Document not found", 404);
+  if (ctx.db.documents.filter((d) => d.projectId === project.id).length <= 1) {
+    throw new DomainError("DOCUMENTS_REQUIRED", "A project needs at least one document. Add the replacement first, then remove this one");
+  }
+  ctx.db.documents = ctx.db.documents.filter((d) => d.id !== doc.id);
+  log(ctx, "document_removed", `Removed ${doc.name} from “${project.title}”`, project.id);
+  return { id: doc.id };
 }
 
 // ---------------------------------------------------------------- validation helpers
@@ -354,6 +455,7 @@ function createProject(ctx: Ctx, raw: unknown) {
     milestones: parseMilestones(ctx, input.milestones, deadline),
     isDemo: owner.isDemo,
   };
+  attachDocuments(ctx, project, owner.id, input.documentIds, { min: 1 });
   ctx.db.projects.push(project);
   const now = ctx.now.toISOString();
   ctx.db.memberships.push({
@@ -905,7 +1007,10 @@ function postForecastUpdate(ctx: Ctx, raw: unknown) {
 
 export const COMMANDS = {
   upsertProfile,
+  registerDocument,
   createProject,
+  addProjectDocuments,
+  removeProjectDocument,
   updateProject,
   setProjectStatus,
   attachOnchain,
@@ -936,9 +1041,14 @@ export function isCommandName(name: string): name is CommandName {
   return Object.prototype.hasOwnProperty.call(COMMANDS, name);
 }
 
+/** Commands a client may call through POST /api/commands/:name. */
+export function isPublicCommandName(name: string): name is CommandName {
+  return isCommandName(name) && !INTERNAL_COMMANDS.has(name);
+}
+
 /** Runs a command against a working copy and returns the new DB only if it succeeds. */
 export function runCommand(name: CommandName, ctx: Ctx, input: unknown): { db: Database; result: unknown } {
-  const working: Database = structuredClone(ctx.db);
+  const working: Database = normalizeDatabase(structuredClone(ctx.db));
   const result = COMMANDS[name]({ ...ctx, db: working }, input);
   return { db: working, result };
 }

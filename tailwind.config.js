@@ -23,6 +23,7 @@ export default {
         pulse: "hsl(var(--pulse))",
         x402: "hsl(var(--x402))",
         ok: "hsl(var(--ok))",
+        warn: "hsl(var(--warn))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

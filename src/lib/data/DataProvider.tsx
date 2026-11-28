@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import bs58 from "bs58";
-import type { Profile, PublicState } from "@shared/types";
+import type { Profile, ProjectDocument, PublicState } from "@shared/types";
 import type { CommandName } from "@shared/domain";
 import { ApiAdapter, DemoAdapter, AdapterError, type DataAdapter } from "./adapters";
 import { DATA_MODE } from "@/lib/config";
@@ -24,6 +24,9 @@ interface DataContextValue {
   run: <T = any>(name: CommandName, input: unknown, opts?: { success?: string; silent?: boolean }) => Promise<T | null>;
   resetDemo: () => Promise<void>;
   authToken: string | null;
+  /** Uploads one file (not yet attached to a project). Shows its own error toast; returns null on failure. */
+  uploadDocument: (file: File) => Promise<ProjectDocument | null>;
+  downloadDocument: (doc: Pick<ProjectDocument, "id" | "name" | "mime">) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -141,6 +144,35 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh]);
 
+  const uploadDocument = useCallback(async (file: File) => {
+    try {
+      const doc = await adapter.uploadDocument(file, actorRef.current);
+      await refresh();
+      return doc;
+    } catch (e: any) {
+      toast({ title: "Upload failed", description: e?.message ?? "Unknown error", variant: "destructive" });
+      if (e instanceof AdapterError && e.status === 401) setSignedIn(false);
+      return null;
+    }
+  }, [refresh]);
+
+  const downloadDocument = useCallback(async (doc: Pick<ProjectDocument, "id" | "name" | "mime">) => {
+    try {
+      const blob = await adapter.fetchDocument(doc, actorRef.current);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = doc.name;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch (e: any) {
+      toast({ title: "Couldn't open the document", description: e?.message ?? "Unknown error", variant: "destructive" });
+    }
+  }, []);
+
   const session: SessionStatus = !wallet && !(adapter.mode === "demo" && demoPersona) ? "no_wallet" : signingIn ? "signing_in" : actorId ? "signed_in" : "needs_signin";
   const me = useMemo(() => state?.profiles.find((p) => p.id === actorId) ?? null, [state, actorId]);
 
@@ -159,6 +191,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     run,
     resetDemo,
     authToken: adapter.authToken(actorId),
+    uploadDocument,
+    downloadDocument,
   };
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

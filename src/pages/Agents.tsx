@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { Compass, Wand2, Receipt, ClipboardCheck, Loader2, CheckCircle2, XCircle, MinusCircle, ShieldAlert, Check, CalendarClock, Users, Coins } from "lucide-react";
+import { Compass, Wand2, Receipt, ClipboardCheck, ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle, ShieldAlert, Check, CalendarClock, Users, Coins } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,23 +12,39 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useData } from "@/lib/data/DataProvider";
 import { EmptyState, ProvenanceBadge, TxLink } from "@/components/bp/primitives";
+import { ProjectReviewAgent } from "@/components/bp/ProjectReview";
 import { scoutProjects, draftMilestones, type ProjectAnalysis, type MarketResearch } from "@shared/agents";
 import { daysLeft, fmtDate, participantCount } from "@/lib/selectors";
 import { API_URL } from "@/lib/config";
 import { amountToUnits, fetchCatalog, formatAmount, pay, probe, walletKitSigner, X402Error, type Catalog } from "@/lib/x402/client";
 import type { PaymentRequired, PaymentRequirements } from "@x402/core/types";
 
+const AGENT_TABS = ["scout", "project-review", "milestones", "research", "review"];
+
 export default function Agents() {
+  const [params, setParams] = useSearchParams();
+  const tab = AGENT_TABS.includes(params.get("agent") ?? "") ? params.get("agent")! : "scout";
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Agents</h1>
         <p className="mt-1 max-w-2xl text-muted-foreground">Find work, plan milestones, buy research. Rule-based helpers run free; research is paid over x402.</p>
       </div>
-      <Tabs defaultValue="scout">
+      <Tabs
+        value={tab}
+        onValueChange={(v) => {
+          const next = new URLSearchParams(params);
+          next.set("agent", v);
+          if (v !== "project-review") next.delete("project");
+          setParams(next, { replace: true });
+        }}
+      >
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="scout" className="gap-1.5">
             <Compass className="h-4 w-4" /> Project Scout
+          </TabsTrigger>
+          <TabsTrigger value="project-review" className="gap-1.5">
+            <ClipboardList className="h-4 w-4" /> Project Review
           </TabsTrigger>
           <TabsTrigger value="milestones" className="gap-1.5">
             <Wand2 className="h-4 w-4" /> Milestone Assistant
@@ -37,12 +53,15 @@ export default function Agents() {
             <Receipt className="h-4 w-4" /> Paid Research
           </TabsTrigger>
           <TabsTrigger value="review" className="gap-1.5">
-            <ClipboardCheck className="h-4 w-4" /> Review Assistant
+            <ClipboardCheck className="h-4 w-4" /> Submission Review
           </TabsTrigger>
         </TabsList>
         <div className="mt-6">
           <TabsContent value="scout">
             <Scout />
+          </TabsContent>
+          <TabsContent value="project-review">
+            <ProjectReviewAgent initialProjectId={params.get("project")} />
           </TabsContent>
           <TabsContent value="milestones">
             <MilestoneAssistant />
