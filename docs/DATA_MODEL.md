@@ -40,19 +40,13 @@ Activity (projectId?, actorId)
 ## Persistence
 
 * **File store** (default): `data/buildproof-db.json`, written atomically (temp file + rename) through a serialized write queue.
-* **Supabase store** (optional, set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`): one JSON document row. Create the table:
-
-```sql
-create table if not exists public.buildproof_state (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz not null default now()
-);
-alter table public.buildproof_state enable row level security;
--- No policies: only the server's service-role key can read/write.
-```
-
-This single-document layout is right-sized for a hackathon. For production, normalize each entity into its own table, using the same field names, and keep the commands in `shared/domain.ts` as the write path.
+* **Supabase store** (recommended for deployment): set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the API host. The project **Build Proof** (`lndalpbbsgiigoxsctlb`) already has the schema applied ([`supabase/migrations/20261128210000_buildproof_app_store.sql`](../supabase/migrations/20261128210000_buildproof_app_store.sql)):
+  * `bp_records(collection, id, data jsonb)` has one row per entity (profile, project, membership, vote and so on).
+  * `bp_meta(version, seeded)` is a single row holding the commit counter.
+  * `bp_apply(expected_version, upserts, deletes, mark_seeded)` applies one command's changes **atomically** and raises `40001` if another writer committed first. The API then re-runs the command on fresh state (optimistic concurrency), so several API instances are safe.
+  * RLS is enabled with no policies, and `anon`/`authenticated` have no grants. Only the server's service-role key can read or write, so individual votes never reach browsers.
+  * On first boot the API seeds the labeled demo data once (`SEED_DEMO_DATA=false` to skip).
+  * The project also contains an older, separately designed set of tables (`profiles`, `projects`, `forecasts`, … with `SECURITY DEFINER` RPCs). The BuildProof API does not use or modify them.
 
 * **Demo mode** (no `VITE_API_URL`): `localStorage["buildproof.demo.db.v1"]`, seeded from `shared/seed.ts`. Every seeded person is a `demo:` persona and every seeded project has `isDemo: true`. Both are badged "Demo" everywhere.
 

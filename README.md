@@ -27,7 +27,7 @@ The Anchor program, its tests and Devnet deployment steps are in [`contracts/REA
 
 | | Demo mode (`VITE_API_URL` empty) | API mode |
 |---|---|---|
-| Storage | `localStorage` in this browser | `data/buildproof-db.json` or Supabase |
+| Storage | `localStorage` in this browser | **Supabase** (`bp_records` + atomic `bp_apply` commits), or a local JSON file when Supabase isn't configured |
 | Identity | Connected wallet, or a **demo persona** from the "Demo" menu | Connected wallet, verified by signing a message (no tx) |
 | Rules | Same domain code as the server | Enforced server-side |
 | x402 | Disabled (never simulated) | Enabled when `X402_PAY_TO` is set |
@@ -78,11 +78,12 @@ The Express API (`server/`, which provides the shared data store and x402 paid r
 
 ## Testing
 
-`npm test` runs 43 tests:
+`npm test` runs 48 tests:
 - `tests/domain.test.ts`: participation (duplicates, capacity, approvals, teams, invites, leaving), submissions, forecast create/vote/duplicate/lock/close/resolve, vote privacy, atomic failures, labeled seed, agents.
 - `tests/server.test.ts`: wallet sign-in (forged signature and nonce replay rejected), command auth and HTTP errors, API vote duplicate prevention, x402 not-configured → 503, duplicate payment → 409, malformed header → 400.
 - `tests/x402-flow.test.ts`: against a mock facilitator: 402 requirements (USDC devnet amount, payTo, network), verify → fulfill → settle → receipt, reuse rejected, settlement failure withholds content, 404 not charged.
 - `tests/questpulse-offchain.test.ts`: vote code paths import no Solana/Anchor code.
+- `tests/supabase-store.test.ts`: the Supabase store against a fake with the same compare-and-swap rules as `bp_apply`. It covers seeding once, committing only changed rows, two API instances racing with no lost updates and duplicates still rejected, deletions, and the API end to end.
 - `tests/questpulse-analytics.test.ts`: hub statistics, community accuracy, votes per day (switched votes counted once), option series and project sentiment.
 - `tests/onchain-client.test.ts`: the app's own transaction builders against the **compiled program** in LiteSVM. It runs the full demo flow with exact balance checks, plus unauthorized, duplicate, refund and UTF-8 cases. It's skipped until `contracts/target/deploy/buildproof.so` is built.
 
@@ -97,14 +98,13 @@ The Express API (`server/`, which provides the shared data store and x402 paid r
 | x402 facilitator supporting Solana devnet `exact` | Verify/settle payments | `X402_FACILITATOR_URL` (default x402.org) |
 | Devnet SOL + devnet USDC in test wallets | Fees, escrow, x402 payments | faucets |
 | Hosting for the API (Node 20+) | API mode | `npm run start:api`; set `CORS_ORIGINS` |
-| Optional: Supabase project + table | Managed persistence | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ([SQL](docs/DATA_MODEL.md)) |
+| Supabase service-role key | Persistence (schema already applied to project *Build Proof*) | `SUPABASE_SERVICE_ROLE_KEY` on the API host (server only) |
 | Optional: Anthropic API key | Narrative in paid reports | `ANTHROPIC_API_KEY` |
 
 ## Known limits
 
 - The program hasn't been deployed to Devnet from here, because this sandbox can't reach Devnet. It's verified by native tests, by tests against the compiled `.so`, and by the frontend-client test in LiteSVM.
 - API sessions are in memory, so users sign in again after an API restart.
-- The Supabase store is a single JSON document, which suits a hackathon but should be normalized for production.
 - Scout, Review and Milestone assistants are heuristics, not LLMs, and the UI says so.
 
 More detail: [docs/DATA_MODEL.md](docs/DATA_MODEL.md) · [docs/SOLANA_X402.md](docs/SOLANA_X402.md)

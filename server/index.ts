@@ -9,7 +9,7 @@ const seedDemo = (env.SEED_DEMO_DATA ?? "true") !== "false";
 
 let store: Store;
 if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-  store = new SupabaseStore(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, seedDemo);
+  store = SupabaseStore.fromEnv(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, seedDemo);
 } else {
   store = new FileStore(path.resolve(env.DATA_FILE ?? "data/buildproof-db.json"), seedDemo);
 }
