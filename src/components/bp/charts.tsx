@@ -1,11 +1,13 @@
 /**
- * Small, dependency-free SVG charts for QuestPulse analytics.
+ * QuestPulse analytics charts. The daily bar chart uses shadcn/ui charts; the rest are small SVG charts.
  * Spec: 2px lines, ≥8px markers, 4px rounded data-ends on the baseline, 2px gaps between bars,
  * recessive grid, hover tooltip on every chart, legend for ≥2 series (+ direct labels), table view.
  * Colors come from validated CSS tokens --opt-1…--opt-6 (light and dark stepped separately).
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 
 export const optColor = (i: number) => `hsl(var(--opt-${(i % 6) + 1}))`;
 
@@ -75,65 +77,24 @@ function TableView({ caption, head, rows }: { caption: string; head: string[]; r
 }
 
 /** Single-series daily bars (e.g. votes per day). */
-export function DailyBars({ data, label, height = 180 }: { data: { date: string; votes: number }[]; label: string; height?: number }) {
-  const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
-  const pad = { l: 28, r: 4, t: 10, b: 22 };
-  const max = niceMax(Math.max(0, ...data.map((d) => d.votes)));
-  const innerW = Math.max(0, width - pad.l - pad.r);
-  const innerH = height - pad.t - pad.b;
-  const slot = data.length ? innerW / data.length : 0;
-  const barW = Math.max(2, slot - 2); // 2px gap between adjacent bars
-  const y = (v: number) => pad.t + innerH - (v / max) * innerH;
-  const tickEvery = width < 520 ? Math.ceil(data.length / 4) : Math.ceil(data.length / 7);
+const dailyConfig = { votes: { label: "Votes", color: "hsl(var(--opt-1))" } } satisfies ChartConfig;
 
+/** Daily vote volume, built on the shadcn/ui chart primitives (Recharts). */
+export function DailyBars({ data, label, height = 180 }: { data: { date: string; votes: number }[]; label: string; height?: number }) {
   return (
     <div>
-      <div ref={ref} className="relative w-full" style={{ height }} onMouseLeave={() => setHover(null)}>
-        {width > 0 && (
-          <svg width={width} height={height} role="img" aria-label={`${label}, last ${data.length} days`}>
-            {[0, 0.5, 1].map((t) => (
-              <g key={t}>
-                <line x1={pad.l} x2={width - pad.r} y1={y(max * t)} y2={y(max * t)} stroke="hsl(var(--foreground) / 0.07)" />
-                <text x={pad.l - 6} y={y(max * t) + 3.5} textAnchor="end" fontSize="10" fill="hsl(var(--muted-foreground))">
-                  {Math.round(max * t)}
-                </text>
-              </g>
-            ))}
-            {data.map((d, i) => {
-              const x = pad.l + i * slot + 1;
-              const h = Math.max(d.votes ? 3 : 0, (d.votes / max) * innerH);
-              const r = Math.min(4, barW / 2, h);
-              const top = pad.t + innerH - h;
-              // rounded top (data end), square on the baseline
-              const path = h
-                ? `M${x},${pad.t + innerH} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${pad.t + innerH} Z`
-                : "";
-              return (
-                <g key={d.date}>
-                  {path && <path d={path} fill="hsl(var(--opt-1))" opacity={hover === null || hover === i ? 1 : 0.45} />}
-                  {i % tickEvery === 0 && (
-                    <text x={x + barW / 2} y={height - 6} textAnchor="middle" fontSize="10" fill="hsl(var(--muted-foreground))">
-                      {shortDate(d.date)}
-                    </text>
-                  )}
-                  {/* hit target larger than the mark */}
-                  <rect x={pad.l + i * slot} y={pad.t} width={slot} height={innerH} fill="transparent" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} tabIndex={-1} />
-                </g>
-              );
-            })}
-            <line x1={pad.l} x2={width - pad.r} y1={pad.t + innerH} y2={pad.t + innerH} stroke="hsl(var(--foreground) / 0.18)" />
-          </svg>
-        )}
-        {hover !== null && data[hover] && (
-          <Tooltip x={pad.l + hover * slot + slot / 2} y={y(data[hover].votes)} width={width}>
-            <div className="text-muted-foreground">{shortDate(data[hover].date)}</div>
-            <div className="font-semibold tabular-nums">
-              {data[hover].votes} vote{data[hover].votes === 1 ? "" : "s"}
-            </div>
-          </Tooltip>
-        )}
-      </div>
+      <ChartContainer config={dailyConfig} className="aspect-auto w-full" style={{ height }} role="img" aria-label={`${label}, last ${data.length} days`}>
+        <BarChart accessibilityLayer data={data} margin={{ top: 10, right: 4, left: -18, bottom: 0 }} barCategoryGap={2}>
+          <CartesianGrid vertical={false} stroke="hsl(var(--foreground) / 0.07)" />
+          <XAxis dataKey="date" tickLine={false} axisLine={{ stroke: "hsl(var(--foreground) / 0.18)" }} tickMargin={6} minTickGap={18} tickFormatter={shortDate} fontSize={10} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={40} tickCount={3} fontSize={10} />
+          <ChartTooltip
+            cursor={{ fill: "hsl(var(--foreground) / 0.05)" }}
+            content={<ChartTooltipContent indicator="dot" labelFormatter={(v) => shortDate(String(v))} />}
+          />
+          <Bar dataKey="votes" fill="var(--color-votes)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+        </BarChart>
+      </ChartContainer>
       <TableView caption={label} head={["Date", "Votes"]} rows={data.map((d) => [shortDate(d.date), d.votes])} />
     </div>
   );
