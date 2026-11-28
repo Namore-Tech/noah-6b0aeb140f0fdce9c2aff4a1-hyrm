@@ -20,8 +20,11 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [react(), mode === "development" && componentTagger()],
   resolve: {
+    // Single copies of context-providing packages (wallet-adapter-base-ui pulls its own wallet-adapter-react otherwise).
+    dedupe: ["react", "react-dom", "@solana/wallet-adapter-react", "@solana/wallet-adapter-base"],
     alias: {
       "@": path.resolve(__dirname, "src"),
+      "@shared": path.resolve(__dirname, "shared"),
     },
   },
 }));

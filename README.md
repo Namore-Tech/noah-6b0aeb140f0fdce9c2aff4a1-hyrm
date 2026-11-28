@@ -1,0 +1,88 @@
+# BuildProof + QuestPulse
+
+**Bring an idea. Find a builder. Prove what you can create.**
+
+BuildProof is a Solana-native project marketplace. Owners publish projects with deliverables and deadlines, builders join individually or as teams and submit proof of work, and owners review submissions and select winners. SOL rewards are escrowed and paid by a separately built Anchor program. **QuestPulse**, built into every project page, lets the community forecast project progress with free, off-chain votes. **x402** powers paid research and API resources for people and agents.
+
+Stack: React 19 · TypeScript · Vite · Tailwind + shadcn/ui · Lucide · Solana wallet adapter · Anchor 0.30 client · x402 V2 SDKs · Express API.
+
+## Quick start
+
+```bash
+npm install                 # .npmrc sets legacy-peer-deps (the starter's pinned deps)
+cp .env.example .env        # then edit
+
+# Option A: demo mode (no backend): data lives in your browser, clearly labeled
+VITE_API_URL= npm run dev
+
+# Option B: shared backend (recommended)
+npm run dev:all             # Vite on :5173 + API on :8787 (set VITE_API_URL=http://localhost:8787)
+```
+
+Other scripts: `npm run build` · `npm run typecheck` · `npm test` · `npm run start:api` · `node scripts/generate-reference-idl.mjs`.
+
+### Modes
+
+| | Demo mode (`VITE_API_URL` empty) | API mode |
+|---|---|---|
+| Storage | `localStorage` in this browser | `data/buildproof-db.json` or Supabase |
+| Identity | Connected wallet, or a **demo persona** from the "Demo" menu | Connected wallet, verified by signing a message (no tx) |
+| Rules | Same domain code as the server | Enforced server-side |
+| x402 | Disabled (never simulated) | Enabled when `X402_PAY_TO` is set |
+| Labels | Banner, "Demo" badges on every seeded person/project | "Shared backend" |
+
+On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, and always uses a real wallet.
+
+## Hackathon demo script
+
+1. **Dashboard.** Point out the provenance legend: On-chain, Off-chain, Community opinion, x402.
+2. **Discover → Treasury Pulse.** Walk the proof strip (Built / Escrow / Pulse), then the **Team** tab: who's involved, each person's role, skills, contribution and milestone credits.
+3. Open **Demo → Omar** and vote in **QuestPulse**. The tally updates and no wallet prompt appears; switching your vote is allowed until close.
+4. Open **Demo → Amara (owner)**. Create a forecast (try **Draft** from a milestone), close voting, then resolve it with evidence.
+5. **Submissions → Run review assistant** on the Anchor Audit project (as Kenji) to show the missing-deliverables rubric.
+6. Switch to **your wallet**, publish a project, open **Funding**, then create and fund the escrow on devnet. The confirmed signature links to the explorer, and the lane turns "verified".
+7. **Agents → Paid Research.** See the price before paying, the limits, approval, wallet signature and settlement tx; the receipt appears in the **Ledger**.
+
+## Implemented features
+
+- **Dashboard:** owned/joined projects, funding txs and wins (labeled by source), forecast votes, invitations and requests to answer, upcoming deadlines, Scout recommendations, activity feed.
+- **Discovery:** search plus filters for category, skills, status, deadline, planned reward, team size, open slots and completion; four sort orders. Cards show status, owner, deadline, reward, participants/teams, milestone progress, submissions and forecast headline.
+- **Project detail:** description, problem, goals, deliverables (with submitted state), skills, category, owner, dates, status, links, milestones, a three-lane proof strip, and tabs for Overview, Team, Milestones, Submissions, QuestPulse, Funding and Activity.
+- **Team & participants:** owner, teams (lead first) and individual builders, each with avatar, name/@username, role, moderator badge, status, bio, skills (project-relevant ones highlighted), editable contribution, milestone credits, submissions, GitHub and portfolio links, and a clickable profile. Pending requests and invites are shown to the people who can act on them.
+- **Participation:** join open projects, request access to restricted ones, form teams, invite collaborators (by @username, optionally to a team), request to join a team, approve/decline, accept/decline invites, leave or withdraw, and follow. Duplicate participation, capacity, deadlines and permissions are enforced.
+- **Submissions:** claim deliverables with links (http/https), one open submission per person or team, owner review (under review / accept / don't accept / winner), one winner per project.
+- **QuestPulse:** owner and moderators create forecasts (Yes/No or 2–6 options, closing time, vote-change setting, resolution criteria, named resolver, optional milestone link). Members vote, see their own vote, totals, percentages and a cumulative trend chart. Closing is automatic at the deadline or manual; resolution records evidence and shows the community's lean next to the result. Updates and cancellation are supported. Votes are **off-chain** and never touch Solana; a static test and an end-to-end network check confirm it.
+- **Solana:** wallet connect/disconnect (Phantom plus Wallet Standard wallets), message-signature sign-in, and Anchor client calls for init, fund, submit, select winner, claim and cancel/refund. Transaction states, explorer links, readable errors, and live account and vault reads mean a reward shows as "funded" only when verified on-chain.
+- **x402:** a V2 `exact` scheme on Solana devnet via the official SDKs. The catalog shows prices before payment. The paid endpoints are a project analysis report and marketplace research. The flow includes verification, settlement, receipts, at-most-once fulfillment, fail-closed behavior, failure and pending states, and an approval dialog with per-request and session limits.
+- **Agents:** **Project Scout** (skill/time/slot scoring with explanations), **Submission Review Assistant** (deliverable coverage rubric; owner decides), **Milestone Assistant** (measurable milestones plus forecast questions and criteria), and the **Paid Research Agent** (x402, user-approved limits, report of resources used). The first three are rule-based and labeled as such. An optional LLM narrative is added to paid analysis reports when `ANTHROPIC_API_KEY` is set server-side.
+- **Ledger:** on-chain tx log kept separate from x402 receipts.
+- **Design and accessibility:** responsive layout (sidebar on desktop, bottom nav on mobile), skip link, visible focus, reduced-motion support, loading, empty and error states.
+
+## Testing
+
+`npm test` runs 28 tests:
+- `tests/domain.test.ts`: participation (duplicates, capacity, approvals, teams, invites, leaving), submissions, forecast create/vote/duplicate/lock/close/resolve, vote privacy, atomic failures, labeled seed, agents.
+- `tests/server.test.ts`: wallet sign-in (forged signature and nonce replay rejected), command auth and HTTP errors, API vote duplicate prevention, x402 not-configured → 503, duplicate payment → 409, malformed header → 400.
+- `tests/x402-flow.test.ts`: against a mock facilitator: 402 requirements (USDC devnet amount, payTo, network), verify → fulfill → settle → receipt, reuse rejected, settlement failure withholds content, 404 not charged.
+- `tests/questpulse-offchain.test.ts`: vote code paths import no Solana/Anchor code.
+
+## External configuration you must provide
+
+| What | Why | Where |
+|---|---|---|
+| Deployed Anchor program ID + its IDL | On-chain escrow | `VITE_BUILDPROOF_PROGRAM_ID`; replace `src/lib/solana/idl/buildproof.json` (see [docs/SOLANA_X402.md](docs/SOLANA_X402.md)) |
+| x402 recipient address (with devnet USDC ATA) | Enable paid resources | `X402_PAY_TO` |
+| x402 facilitator supporting Solana devnet `exact` | Verify/settle payments | `X402_FACILITATOR_URL` (default x402.org) |
+| Devnet SOL + devnet USDC in test wallets | Fees, escrow, x402 payments | faucets |
+| Hosting for the API (Node 20+) | API mode | `npm run start:api`; set `CORS_ORIGINS` |
+| Optional: Supabase project + table | Managed persistence | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` ([SQL](docs/DATA_MODEL.md)) |
+| Optional: Anthropic API key | Narrative in paid reports | `ANTHROPIC_API_KEY` |
+
+## Known limits
+
+- The bundled IDL is a reference interface. On-chain calls work once it matches your deployed program.
+- API sessions are in memory, so users sign in again after an API restart.
+- The Supabase store is a single JSON document, which suits a hackathon but should be normalized for production.
+- Scout, Review and Milestone assistants are heuristics, not LLMs, and the UI says so.
+
+More detail: [docs/DATA_MODEL.md](docs/DATA_MODEL.md) · [docs/SOLANA_X402.md](docs/SOLANA_X402.md)

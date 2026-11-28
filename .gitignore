@@ -24,3 +24,9 @@ cache
 .DS_Store
 
 
+
+# BuildProof
+.env
+.env.local
+data/*.json
+*.tmp
