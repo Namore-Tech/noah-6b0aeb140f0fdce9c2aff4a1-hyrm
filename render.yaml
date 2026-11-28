@@ -1,0 +1,41 @@
+# Render Blueprint for the BuildProof API (shared data in Supabase + x402 paid resources).
+# Render → New → Blueprint → pick this repo/branch. Values marked `sync: false` are entered
+# in the Render dashboard (never committed). The frontend is deployed separately on Vercel.
+services:
+  - type: web
+    name: buildproof-api
+    runtime: node
+    plan: free
+    region: frankfurt            # close to the Supabase project (eu-west-1)
+    branch: feat/buildproof
+    buildCommand: npm ci
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # --- persistence (Supabase project "Build Proof") ---
+      - key: SUPABASE_URL
+        value: https://lndalpbbsgiigoxsctlb.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false               # Supabase → Project Settings → API Keys → service_role (secret)
+      - key: SEED_DEMO_DATA
+        value: "true"             # seeds labeled demo content once; set "false" for a clean start
+      # --- browser access ---
+      - key: CORS_ORIGINS
+        sync: false               # e.g. https://buildproof.vercel.app (comma-separate several)
+      # --- x402 (paid HTTP resources) ---
+      - key: X402_PAY_TO
+        sync: false               # your devnet wallet that receives USDC (needs a USDC token account)
+      - key: X402_NETWORK
+        value: solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1
+      - key: X402_FACILITATOR_URL
+        value: https://x402.org/facilitator
+      - key: X402_PRICE_PROJECT_ANALYSIS
+        value: $0.05
+      - key: X402_PRICE_MARKET_RESEARCH
+        value: $0.10
+      # --- optional ---
+      - key: ANTHROPIC_API_KEY
+        sync: false               # optional: adds an LLM narrative to paid analysis reports

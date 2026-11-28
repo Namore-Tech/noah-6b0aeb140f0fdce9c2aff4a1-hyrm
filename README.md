@@ -46,7 +46,20 @@ On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, an
    - `VITE_API_URL`: the URL of the BuildProof API (below). Leave it empty for demo mode.
 3. Deploy. Every push to the branch then gets a preview URL.
 
-The Express API (`server/`, which provides the shared data store and x402 paid resources) is a long-running Node service. Host it on Render, Railway or Fly (`npm run start:api`), set its env vars from `.env.example` and `CORS_ORIGINS=https://<your-vercel-domain>`, then point `VITE_API_URL` at it. For shared persistence, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the API host and create the table in `docs/DATA_MODEL.md`.
+### API on Render
+
+`render.yaml` is a Render Blueprint for the API (`server/`). It sets up a Node web service with `npm ci`, `npm run start:api`, and a `/api/health` check.
+
+1. In Render, choose **New → Blueprint**, select this repo, and use branch `feat/buildproof`.
+2. Fill in the secret values Render asks for:
+   - `SUPABASE_SERVICE_ROLE_KEY`: from Supabase → Project Settings → API Keys.
+   - `CORS_ORIGINS`: your Vercel URL.
+   - `X402_PAY_TO`: your devnet wallet that receives USDC.
+   - `ANTHROPIC_API_KEY`: optional.
+3. Deploy, then open `https://<service>.onrender.com/api/health`. It should show `"store":"supabase"` and `"x402":{"enabled":true}`.
+4. Set `VITE_API_URL=https://<service>.onrender.com` in Vercel and redeploy the frontend.
+
+Render's free plan sleeps when idle, so the first request after a pause takes about 30–60 seconds. Data is safe because it lives in Supabase, not on the instance.
 
 ## Hackathon demo script
 
