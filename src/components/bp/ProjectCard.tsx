@@ -44,7 +44,7 @@ export function ProjectCard({ project: p, state }: { project: Project; state: Pu
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="relative z-10 inline-flex items-center gap-1.5 font-medium">
-              <Coins className="h-3.5 w-3.5 text-gold" aria-hidden />
+              <Coins className="h-3.5 w-3.5 text-brand" aria-hidden />
               {p.plannedRewardSol} SOL
             </span>
           </TooltipTrigger>

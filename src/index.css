@@ -8,7 +8,7 @@ All colors MUST be HSL.
 BuildProof — light glass (primary) + designed dark glass.
 Semantic provenance colors stay consistent across themes:
   --chain  on-chain Solana state     --pulse  QuestPulse (off-chain opinion)
-  --x402   x402 HTTP payments        --gold   champagne accent
+  --x402   x402 HTTP payments        --brand  light-blue accent
 */
 
 @layer base {
@@ -35,23 +35,23 @@ Semantic provenance colors stay consistent across themes:
 
     --border: 222 28% 88%;
     --input: 222 26% 86%;
-    --ring: 39 50% 52%;
+    --ring: 204 74% 52%;
 
     /* semantic */
-    --gold: 39 52% 50%;                 /* champagne amber */
-    --gold-soft: 40 70% 94%;
+    --brand: 204 74% 47%;               /* light-blue accent (text/icon safe on white) */
+    --brand-soft: 204 90% 95%;
     --chain: 173 72% 32%;
-    --pulse: 36 70% 42%;
+    --pulse: 262 52% 54%;               /* QuestPulse: violet */
     --x402: 232 58% 56%;
     --ok: 152 58% 36%;
 
     /* chart categorical slots (validated: lightness band, chroma, CVD ΔE ≥ 8, contrast vs surface) */
-    --opt-1: 39 75% 41%;
-    --opt-2: 233 62% 57%;
+    --opt-1: 204 74% 47%;
+    --opt-2: 20 81% 54%;
     --opt-3: 169 100% 33%;
-    --opt-4: 20 81% 54%;
-    --opt-5: 257 70% 60%;
-    --opt-6: 337 71% 61%;
+    --opt-4: 257 70% 60%;
+    --opt-5: 337 71% 61%;
+    --opt-6: 233 62% 57%;
 
     /* glass */
     --glass-bg: 0 0% 100% / 0.62;
@@ -74,10 +74,6 @@ Semantic provenance colors stay consistent across themes:
     --dur-base: 220ms;
     --dur-slow: 280ms;
 
-    /* ambient light */
-    --ambient-a: 38 90% 80% / 0.45;
-    --ambient-b: 222 90% 85% / 0.45;
-    --ambient-c: 175 70% 82% / 0.25;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 220 38% 15%;
@@ -86,7 +82,7 @@ Semantic provenance colors stay consistent across themes:
     --sidebar-accent: 222 40% 94%;
     --sidebar-accent-foreground: 220 38% 15%;
     --sidebar-border: 222 28% 88%;
-    --sidebar-ring: 39 50% 52%;
+    --sidebar-ring: 204 74% 52%;
   }
 
   .dark {
@@ -112,21 +108,21 @@ Semantic provenance colors stay consistent across themes:
 
     --border: 228 14% 15%;
     --input: 228 14% 18%;
-    --ring: 40 62% 64%;
+    --ring: 203 85% 66%;
 
-    --gold: 40 62% 66%;
-    --gold-soft: 40 34% 12%;
+    --brand: 203 88% 70%;               /* light blue on midnight */
+    --brand-soft: 205 40% 13%;
     --chain: 172 52% 56%;
-    --pulse: 40 70% 66%;
+    --pulse: 262 80% 76%;
     --x402: 230 90% 78%;
     --ok: 152 50% 58%;
 
-    --opt-1: 39 61% 48%;
-    --opt-2: 233 80% 68%;
+    --opt-1: 203 79% 58%;
+    --opt-2: 19 72% 54%;
     --opt-3: 169 83% 34%;
-    --opt-4: 19 72% 54%;
-    --opt-5: 252 74% 69%;
-    --opt-6: 336 62% 61%;
+    --opt-4: 252 74% 69%;
+    --opt-5: 336 62% 61%;
+    --opt-6: 233 80% 68%;
 
     --glass-bg: 228 20% 8% / 0.62;
     --glass-bg-strong: 228 22% 7% / 0.86;
@@ -137,10 +133,6 @@ Semantic provenance colors stay consistent across themes:
     --shadow-md: 0 8px 24px -8px hsl(230 50% 1% / 0.8), 0 2px 6px -2px hsl(230 50% 1% / 0.6);
     --shadow-lg: 0 24px 56px -14px hsl(230 50% 1% / 0.9), 0 6px 16px -6px hsl(230 50% 1% / 0.65);
 
-    /* faint midnight glow, never colorful */
-    --ambient-a: 40 60% 40% / 0.08;
-    --ambient-b: 228 70% 42% / 0.10;
-    --ambient-c: 260 50% 40% / 0.05;
 
     --sidebar-background: 228 30% 5%;
     --sidebar-foreground: 225 30% 92%;
@@ -149,7 +141,7 @@ Semantic provenance colors stay consistent across themes:
     --sidebar-accent: 228 16% 12%;
     --sidebar-accent-foreground: 225 40% 97%;
     --sidebar-border: 228 14% 13%;
-    --sidebar-ring: 40 62% 64%;
+    --sidebar-ring: 203 85% 66%;
   }
 }
 
@@ -171,7 +163,7 @@ Semantic provenance colors stay consistent across themes:
     min-height: 100vh;
   }
 
-  /* Static ambient light behind glass surfaces (no animation). */
+  /* Flat, quiet backdrop behind glass surfaces: a barely-there vertical tint, no glows. */
   body::before {
     content: "";
     position: fixed;
@@ -179,9 +171,6 @@ Semantic provenance colors stay consistent across themes:
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(42rem 28rem at 92% -6%, hsl(var(--ambient-a)), transparent 70%),
-      radial-gradient(38rem 30rem at -8% 18%, hsl(var(--ambient-b)), transparent 70%),
-      radial-gradient(30rem 24rem at 60% 110%, hsl(var(--ambient-c)), transparent 70%),
       linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-2)) 100%);
   }
 
@@ -196,7 +185,7 @@ Semantic provenance colors stay consistent across themes:
   }
 
   ::selection {
-    background: hsl(var(--gold) / 0.28);
+    background: hsl(var(--brand) / 0.25);
   }
 
   /* Smooth theme switching (class is added briefly by ThemeProvider). */
@@ -242,9 +231,8 @@ Semantic provenance colors stay consistent across themes:
     transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
   }
   .lift:hover {
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 hsl(var(--glass-highlight)), var(--shadow-lg);
-    border-color: hsl(var(--foreground) / 0.12);
+    transform: translateY(-1px);
+    border-color: hsl(var(--foreground) / 0.16);
   }
   .lane-track {
     @apply relative h-1.5 w-full overflow-hidden rounded-full;

@@ -124,7 +124,7 @@ function Scout() {
                   </span>
                   {m.project.plannedRewardSol > 0 && (
                     <span className="inline-flex items-center gap-1.5" title="Owner-stated; check on-chain funding on the project">
-                      <Coins className="h-3.5 w-3.5 text-gold" aria-hidden /> {m.project.plannedRewardSol} SOL planned
+                      <Coins className="h-3.5 w-3.5 text-brand" aria-hidden /> {m.project.plannedRewardSol} SOL planned
                     </span>
                   )}
                 </div>
@@ -556,7 +556,7 @@ function ScoreRing({ value }: { value: number }) {
     <div className="relative h-12 w-12 shrink-0" role="img" aria-label={`Match score ${value} of 100`} title="Match score: 65% skills, 20% time left, 15% open slots">
       <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
         <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--foreground) / 0.08)" strokeWidth="4" />
-        <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--gold))" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} className="transition-[stroke-dasharray] duration-slow ease-smooth" />
+        <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--brand))" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} className="transition-[stroke-dasharray] duration-slow ease-smooth" />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">{value}</span>
     </div>

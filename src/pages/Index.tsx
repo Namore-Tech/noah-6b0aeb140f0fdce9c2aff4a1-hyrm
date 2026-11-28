@@ -210,7 +210,7 @@ export default function Index() {
 
           {mine && mine.wins.length > 0 && (
             <section className="glass rounded-2xl p-5 text-sm">
-              <Trophy className="mb-2 h-5 w-5 text-gold" aria-hidden />
+              <Trophy className="mb-2 h-5 w-5 text-brand" aria-hidden />
               {mine.wins.length} win{mine.wins.length > 1 ? "s" : ""}. Claim from each project's Funding tab.
             </section>
           )}

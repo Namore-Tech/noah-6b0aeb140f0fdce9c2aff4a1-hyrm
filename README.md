@@ -35,6 +35,19 @@ The Anchor program, its tests and Devnet deployment steps are in [`contracts/REA
 
 On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, and always uses a real wallet.
 
+## Deploy the frontend to Vercel
+
+`vercel.json` is included. It builds with Vite to `dist/` and rewrites routes to `index.html` so deep links work.
+
+1. Push this branch to GitHub, then in Vercel choose **Add New → Project** and import the repo (framework: Vite).
+2. Add environment variables (Production and Preview):
+   - `VITE_REACT_APP_SOLANA_RPC_URL`: a devnet RPC. Use a **domain-restricted** key, because it ships to browsers.
+   - `VITE_BUILDPROOF_PROGRAM_ID`: your deployed program (see `contracts/README.md`).
+   - `VITE_API_URL`: the URL of the BuildProof API (below). Leave it empty for demo mode.
+3. Deploy. Every push to the branch then gets a preview URL.
+
+The Express API (`server/`, which provides the shared data store and x402 paid resources) is a long-running Node service. Host it on Render, Railway or Fly (`npm run start:api`), set its env vars from `.env.example` and `CORS_ORIGINS=https://<your-vercel-domain>`, then point `VITE_API_URL` at it. For shared persistence, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the API host and create the table in `docs/DATA_MODEL.md`.
+
 ## Hackathon demo script
 
 1. **Dashboard.** Point out the provenance legend: On-chain, Off-chain, Community opinion, x402.
@@ -59,7 +72,7 @@ On-chain escrow works in both modes once `VITE_BUILDPROOF_PROGRAM_ID` is set, an
 - **x402:** a V2 `exact` scheme on Solana devnet via the official SDKs. The catalog shows prices before payment. The paid endpoints are a project analysis report and marketplace research. The flow includes verification, settlement, receipts, at-most-once fulfillment, fail-closed behavior, failure and pending states, and an approval dialog with per-request and session limits.
 - **Agents:** **Project Scout** (skill/time/slot scoring with explanations), **Submission Review Assistant** (deliverable coverage rubric; owner decides), **Milestone Assistant** (measurable milestones plus forecast questions and criteria), and the **Paid Research Agent** (x402, user-approved limits, report of resources used). The first three are rule-based and labeled as such. An optional LLM narrative is added to paid analysis reports when `ANTHROPIC_API_KEY` is set server-side.
 - **Ledger:** on-chain tx log kept separate from x402 receipts.
-- **Design:** a light glassmorphism theme as the primary experience, plus a midnight-black dark theme with a toggle. The system theme is used by default, the choice persists, and it's applied before first paint so there's no flash. Design tokens for color, glass, borders, shadows, radius and motion live in `src/index.css` and `tailwind.config.js`. Motion is subtle (page transitions, card lift, dialogs, tabs, votes) and respects `prefers-reduced-motion`. In-app confirm and prompt dialogs replace the browser's own.
+- **Design:** a light glassmorphism theme as the primary experience with a light-blue accent and no glows, plus a midnight-black dark theme with a toggle. The system theme is used by default, the choice persists, and it's applied before first paint so there's no flash. Design tokens for color, glass, borders, shadows, radius and motion live in `src/index.css` and `tailwind.config.js`. Motion is subtle (page transitions, card lift, dialogs, tabs, votes) and respects `prefers-reduced-motion`. In-app confirm and prompt dialogs replace the browser's own.
 - **Accessibility and responsiveness:** responsive layout (collapsing sidebar on desktop, bottom nav on mobile), skip link, visible focus, aria labels, and loading, empty and error states.
 - **Anchor program** (`contracts/`): `create_request`, `fund_request`, `submit_work`, `revise_submission`, `select_winner`, `claim_reward`, `cancel_request`. It uses a program-owned escrow PDA, verified funding, a review window before cancellation, and 7 events. It builds to SBF and is ready to deploy to Devnet.
 

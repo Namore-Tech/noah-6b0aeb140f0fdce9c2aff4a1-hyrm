@@ -202,14 +202,14 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
                   className={cn(
                     "group/v relative overflow-hidden rounded-xl border px-4 py-3 text-left transition-[border-color,background-color,transform] duration-base ease-smooth",
                     "disabled:cursor-default",
-                    solid ? "border-gold/60 bg-gold-soft text-foreground" : "border-foreground/10 bg-card/60 enabled:hover:border-foreground/25 enabled:active:scale-[0.98]",
+                    solid ? "border-brand/60 bg-brand-soft text-foreground" : "border-foreground/10 bg-card/60 enabled:hover:border-foreground/25 enabled:active:scale-[0.98]",
                     !solid && mine && "ring-2 ring-inset ring-foreground/25",
                   )}
                 >
-                  <span className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: solid ? "hsl(var(--gold) / 0.16)" : `hsl(var(--opt-${i + 1}) / 0.13)` }} aria-hidden />
+                  <span className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${pct}%`, background: solid ? "hsl(var(--brand) / 0.16)" : `hsl(var(--opt-${i + 1}) / 0.13)` }} aria-hidden />
                   <span className="relative flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-medium">
-                      {solid && <Check className="h-4 w-4 text-gold" aria-hidden />}
+                      {solid && <Check className="h-4 w-4 text-brand" aria-hidden />}
                       {o.label}
                     </span>
                     <span className="text-xl font-semibold tabular-nums">{busy === o.id ? "…" : `${Math.round(pct)}%`}</span>
@@ -576,7 +576,7 @@ export function ForecastTile({ f, state, hideProject }: { f: Forecast; state: Pu
       <Link to={`/questpulse/${f.id}`} className="glass lift group flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusChip f={f} />
-          {mine && <span className="chip bg-gold/15 text-gold">Voted</span>}
+          {mine && <span className="chip bg-brand/15 text-brand">Voted</span>}
         </div>
         <h3 className="mt-2 line-clamp-2 font-semibold leading-snug">{f.question}</h3>
         {!hideProject && <p className="mt-0.5 truncate text-xs text-muted-foreground">{project?.title}</p>}

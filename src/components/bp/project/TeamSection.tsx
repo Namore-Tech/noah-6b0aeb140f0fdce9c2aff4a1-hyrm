@@ -210,7 +210,7 @@ function PersonCard({ m, project, state }: { m: Membership; project: Project; st
             {p?.isDemo && <ProvenanceBadge kind="demo" iconOnly />}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px]">
-            <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 py-px font-medium", isOwner ? "bg-gold/15 text-gold" : m.role === "lead" ? "bg-x402/12 text-x402" : "bg-foreground/[0.06] text-muted-foreground")}>
+            <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 py-px font-medium", isOwner ? "bg-brand/15 text-brand" : m.role === "lead" ? "bg-x402/12 text-x402" : "bg-foreground/[0.06] text-muted-foreground")}>
               {isOwner && <Crown className="h-3 w-3" aria-hidden />}
               {ROLE_LABEL[m.role]}
             </span>

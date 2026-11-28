@@ -29,7 +29,7 @@ export function Logo({ compact }: { compact?: boolean }) {
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden className="shrink-0">
         <rect x="1" y="1" width="30" height="30" rx="9" fill="hsl(var(--foreground))" />
         <rect x="8" y="9" width="16" height="3" rx="1.5" fill="hsl(var(--background))" />
-        <rect x="8" y="14.5" width="11" height="3" rx="1.5" fill="hsl(var(--gold))" />
+        <rect x="8" y="14.5" width="11" height="3" rx="1.5" fill="hsl(var(--brand))" />
         <rect x="8" y="20" width="6" height="3" rx="1.5" fill="hsl(var(--background) / 0.55)" />
       </svg>
       {!compact && <span className="text-[17px] font-semibold tracking-tight">BuildProof</span>}
@@ -152,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <>
                       <n.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
                       <span className="sr-only xl:not-sr-only">{n.label}</span>
-                      {isActive && <span className="absolute -left-[13px] top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-gold" aria-hidden />}
+                      {isActive && <span className="absolute -left-[13px] top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-brand" aria-hidden />}
                     </>
                   )}
                 </NavLink>

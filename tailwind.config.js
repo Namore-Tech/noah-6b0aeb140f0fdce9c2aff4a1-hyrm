@@ -18,7 +18,7 @@ export default {
         mono: ['"Geist Mono"', "ui-monospace", "monospace"],
       },
       colors: {
-        gold: { DEFAULT: "hsl(var(--gold))", soft: "hsl(var(--gold-soft))" },
+        brand: { DEFAULT: "hsl(var(--brand))", soft: "hsl(var(--brand-soft))" },
         chain: "hsl(var(--chain))",
         pulse: "hsl(var(--pulse))",
         x402: "hsl(var(--x402))",

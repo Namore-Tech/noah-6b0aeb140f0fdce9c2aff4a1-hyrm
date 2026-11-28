@@ -342,7 +342,7 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
               <ul className="space-y-1 text-sm">
                 {project.goals.map((g) => (
                   <li key={g} className="flex gap-2">
-                    <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden /> {g}
+                    <Target className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden /> {g}
                   </li>
                 ))}
               </ul>
