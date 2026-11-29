@@ -156,7 +156,13 @@ export class ApiAdapter implements DataAdapter {
 
 // ------------------------------------------------------------ Demo adapter (browser-only, labeled)
 
-const DEMO_KEY = "buildproof.demo.db.v1";
+// v2: projects carry documents and the startup market exists. Older demo data is replaced.
+const DEMO_KEY = "buildproof.demo.db.v2";
+try {
+  localStorage.removeItem("buildproof.demo.db.v1");
+} catch {
+  /* storage unavailable */
+}
 
 /**
  * DEMO MODE: data lives in this browser's localStorage so it survives refresh, and every
