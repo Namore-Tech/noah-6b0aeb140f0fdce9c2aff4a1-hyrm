@@ -83,27 +83,28 @@ export default function Market() {
   };
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-2">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-1">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-medium">Market</h1>
+            <h1 className="text-xl font-medium">Market</h1>
             <TestMarketTag />
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">Buy into startups at their offering price, then trade shares with other investors</p>
+          <p className="text-xs text-muted-foreground">Buy into startups at their offering price, then trade shares with other investors</p>
         </div>
-        <Button asChild variant="outline" className="gap-1.5">
+        <Button asChild variant="outline" size="sm" className="gap-1.5">
           <Link to="/market/list">
             <Plus className="h-4 w-4" /> List your startup
           </Link>
         </Button>
       </header>
 
-      <div className="grid items-start gap-4 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-2 xl:grid-cols-[250px_minmax(0,1fr)_300px]">
         <MarketWatch m={m} selected={symbol?.id} onSelect={select} />
 
         {symbol && st && (
-          <section className="panel min-w-0 rounded-2xl p-4" aria-label={`${symbol.ticker} chart`}>
+          <div className="min-w-0 space-y-2">
+          <section className="panel min-w-0 rounded-2xl p-3" aria-label={`${symbol.ticker} chart`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-baseline gap-2">
@@ -115,7 +116,7 @@ export default function Market() {
                   {symbol.status === "halted" && <span className="text-xs text-down">Halted</span>}
                 </div>
                 <div className="mt-1 flex items-baseline gap-3">
-                  <span className="font-mono text-3xl font-medium tabular-nums">{fmtPrice(st.lastCents)}</span>
+                  <span className={cn("font-mono text-2xl font-medium tabular-nums", st.lastCents >= st.open24hCents ? "text-up" : "text-down")}>{fmtPrice(st.lastCents)}</span>
                   <Change from={st.open24hCents} to={st.lastCents} className="text-sm" />
                   <span className="text-xs text-muted-foreground">test USDC</span>
                 </div>
@@ -147,22 +148,20 @@ export default function Market() {
                 <span className="h-1.5 w-1.5 rounded-full bg-up" aria-hidden /> Live
               </span>
             </div>
-            <div className="mt-3">{candles === null ? <Skeleton className="h-[420px] w-full" /> : <CandleChart candles={candles} tf={tf} />}</div>
+            <div className="mt-2">{candles === null ? <Skeleton className="h-[440px] w-full" /> : <CandleChart candles={candles} tf={tf} height={440} />}</div>
             {tf === "M1" && <p className="mt-2 text-xs text-muted-foreground">M1 covers the last two hours. Older trades are kept as 5-minute bars</p>}
           </section>
+          <Toolbox state={state} />
+          </div>
         )}
 
         {symbol && (
-          <div className="space-y-4">
+          <div className="space-y-2">
             <OrderTicket startup={symbol} state={state} />
             <Depth m={m} startup={symbol} />
+            <TimeAndSales m={m} startup={symbol} />
           </div>
         )}
-      </div>
-
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <Toolbox state={state} />
-        {symbol && <TimeAndSales m={m} startup={symbol} />}
       </div>
     </div>
   );
@@ -171,16 +170,16 @@ export default function Market() {
 function MarketWatch({ m, selected, onSelect }: { m: MarketView; selected?: string; onSelect: (ticker: string) => void }) {
   return (
     <section className="panel overflow-hidden rounded-2xl" aria-labelledby="watch-title">
-      <h2 id="watch-title" className="px-4 pb-2 pt-4 text-sm font-medium">
+      <h2 id="watch-title" className="px-3 pb-1.5 pt-3 text-sm font-medium">
         Market watch
       </h2>
       <table className="w-full text-xs">
         <thead>
           <tr className="text-muted-foreground">
-            <th className="px-4 py-1.5 text-left font-normal">Symbol</th>
+            <th className="px-3 py-1.5 text-left font-normal">Symbol</th>
             <th className="py-1.5 text-right font-normal">Bid</th>
             <th className="py-1.5 text-right font-normal">Ask</th>
-            <th className="px-4 py-1.5 text-right font-normal">24h</th>
+            <th className="px-3 py-1.5 text-right font-normal">24h</th>
           </tr>
         </thead>
         <tbody>
@@ -193,14 +192,14 @@ function MarketWatch({ m, selected, onSelect }: { m: MarketView; selected?: stri
                 onClick={() => onSelect(s.ticker)}
                 className={cn("cursor-pointer border-t border-foreground/[0.05] transition-colors duration-fast hover:bg-foreground/[0.03]", selected === s.id && "bg-foreground/[0.05]")}
               >
-                <td className="px-4 py-2">
+                <td className="px-3 py-2">
                   <button className="font-mono font-medium focus-visible:underline focus-visible:outline-none" onClick={() => onSelect(s.ticker)} aria-current={selected === s.id}>
                     {s.ticker}
                   </button>
                 </td>
-                <td className="py-2 text-right font-mono tabular-nums">{q.bid !== null ? fmtPrice(q.bid) : "–"}</td>
-                <td className="py-2 text-right font-mono tabular-nums">{q.ask !== null ? fmtPrice(q.ask) : "–"}</td>
-                <td className="px-4 py-2 text-right">{st && <Change from={st.open24hCents} to={st.lastCents} />}</td>
+                <td className="py-1.5 text-right font-mono tabular-nums">{q.bid !== null ? fmtPrice(q.bid) : "–"}</td>
+                <td className="py-1.5 text-right font-mono tabular-nums">{q.ask !== null ? fmtPrice(q.ask) : "–"}</td>
+                <td className="px-3 py-2 text-right">{st && <Change from={st.open24hCents} to={st.lastCents} />}</td>
               </tr>
             );
           })}
@@ -239,7 +238,7 @@ function OrderTicket({ startup, state }: { startup: Startup; state: PublicState 
   }
 
   return (
-    <section className="panel rounded-2xl p-4" aria-labelledby="ticket-title">
+    <section className="panel rounded-2xl p-3" aria-labelledby="ticket-title">
       <h2 id="ticket-title" className="sr-only">
         Order ticket
       </h2>
@@ -312,7 +311,7 @@ function OrderTicket({ startup, state }: { startup: Startup; state: PublicState 
             {busy ? "Sending…" : `${side === "buy" ? "Buy" : "Sell"} ${n.toLocaleString("en-US")} ${startup.ticker}`}
           </Button>
         )}
-        {tooMuch && actorId && <p className="text-xs text-down">{side === "buy" ? "Not enough test USDC for this order" : "You don't have that many shares available"}</p>}
+        {tooMuch && actorId && me && (m.my.cash?.balanceCents ?? 0) > 0 && <p className="text-xs text-down">{side === "buy" ? "Not enough test USDC for this order" : "You don't have that many shares available"}</p>}
       </div>
     </section>
   );
@@ -325,15 +324,15 @@ function Depth({ m, startup }: { m: MarketView; startup: Startup }) {
   const max = Math.max(1, ...asks.map((l) => l.quantity), ...bids.map((l) => l.quantity));
   const spread = asks[0] && bids[0] ? asks[0].priceCents - bids[0].priceCents : null;
   const Row = ({ p, qn, side }: { p: number; qn: number; side: "bid" | "ask" }) => (
-    <div className="relative grid grid-cols-2 px-4 py-[3px] font-mono text-xs tabular-nums">
+    <div className="relative grid grid-cols-2 px-3 py-[3px] font-mono text-xs tabular-nums">
       <span className={cn("absolute inset-y-0 right-0", side === "bid" ? "bg-up/10" : "bg-down/10")} style={{ width: `${(qn / max) * 100}%` }} aria-hidden />
       <span className={cn("relative", side === "bid" ? "text-up" : "text-down")}>{fmtPrice(p)}</span>
       <span className="relative text-right">{qn.toLocaleString("en-US")}</span>
     </div>
   );
   return (
-    <section className="panel rounded-2xl py-3" aria-labelledby="depth-title">
-      <div className="flex items-center justify-between px-4 pb-2">
+    <section className="panel rounded-2xl py-2.5" aria-labelledby="depth-title">
+      <div className="flex items-center justify-between px-3 pb-2">
         <h2 id="depth-title" className="text-sm font-medium">
           Order book
         </h2>
@@ -342,7 +341,7 @@ function Depth({ m, startup }: { m: MarketView; startup: Startup }) {
       {[...asks].reverse().map((l) => (
         <Row key={`a${l.priceCents}`} p={l.priceCents} qn={l.quantity} side="ask" />
       ))}
-      <div className="my-1 border-y border-foreground/[0.06] px-4 py-1 text-[11px] text-muted-foreground">{spread !== null ? `Spread ${fmtPrice(spread)}` : "No two-sided quotes"}</div>
+      <div className="my-1 border-y border-foreground/[0.06] px-3 py-1 text-[11px] text-muted-foreground">{spread !== null ? `Spread ${fmtPrice(spread)}` : "No two-sided quotes"}</div>
       {bids.map((l) => (
         <Row key={`b${l.priceCents}`} p={l.priceCents} qn={l.quantity} side="bid" />
       ))}
@@ -353,8 +352,8 @@ function Depth({ m, startup }: { m: MarketView; startup: Startup }) {
 function TimeAndSales({ m, startup }: { m: MarketView; startup: Startup }) {
   const trades = m.trades.filter((t) => t.startupId === startup.id).slice(0, 12);
   return (
-    <section className="panel rounded-2xl py-3" aria-labelledby="tape-title">
-      <h2 id="tape-title" className="px-4 pb-2 text-sm font-medium">
+    <section className="panel rounded-2xl py-2.5" aria-labelledby="tape-title">
+      <h2 id="tape-title" className="px-3 pb-2 text-sm font-medium">
         Recent trades
       </h2>
       {trades.length === 0 ? (
@@ -362,7 +361,7 @@ function TimeAndSales({ m, startup }: { m: MarketView; startup: Startup }) {
       ) : (
         <ul>
           {trades.map((t) => (
-            <li key={t.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 px-4 py-[3px] font-mono text-xs tabular-nums">
+            <li key={t.id} className="grid grid-cols-[1fr_1fr_auto] gap-2 px-3 py-[3px] font-mono text-xs tabular-nums">
               <span className={t.takerSide === "buy" ? "text-up" : "text-down"}>{fmtPrice(t.priceCents)}</span>
               <span className="text-right">{t.quantity.toLocaleString("en-US")}</span>
               <span className="w-16 text-right text-muted-foreground">{t.mySide ? "you" : t.bot ? "bot" : new Date(t.createdAt).toLocaleTimeString(undefined, { hour12: false })}</span>
@@ -383,12 +382,12 @@ function Toolbox({ state }: { state: PublicState }) {
   const tick = (id: string) => m.startups.find((s) => s.id === id)?.ticker ?? "?";
   if (!actorId)
     return (
-      <section className="panel rounded-2xl p-5 text-sm text-muted-foreground" aria-label="Account">
+      <section className="panel rounded-2xl p-3 text-sm text-muted-foreground" aria-label="Account">
         Connect your wallet to see positions, orders and your test account
       </section>
     );
   return (
-    <section className="panel min-w-0 rounded-2xl p-4" aria-label="Account">
+    <section className="panel min-w-0 rounded-2xl p-3" aria-label="Account">
       <Tabs defaultValue="positions">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
@@ -417,10 +416,10 @@ function Toolbox({ state }: { state: PublicState }) {
                 <tr key={r.position.id} className="border-t border-foreground/[0.05]">
                   <td className="py-2 font-mono font-medium">{r.startup?.ticker}</td>
                   <Num>{r.position.shares.toLocaleString("en-US")}</Num>
-                  <Num>{fmtPrice(r.avgCents)}</Num>
+                  <Num>{r.founder ? "Founder" : fmtPrice(r.avgCents)}</Num>
                   <Num>{fmtPrice(r.last)}</Num>
                   <Num>{fmtUsd(r.value)}</Num>
-                  <Num className={r.pnl > 0 ? "text-up" : r.pnl < 0 ? "text-down" : ""}>{fmtUsd(r.pnl)}</Num>
+                  <Num className={r.pnl > 0 ? "text-up" : r.pnl < 0 ? "text-down" : ""}>{r.founder ? "–" : fmtUsd(r.pnl)}</Num>
                 </tr>
               ))}
             </Table>

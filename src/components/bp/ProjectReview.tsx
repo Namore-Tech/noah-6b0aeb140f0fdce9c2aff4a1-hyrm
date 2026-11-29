@@ -49,7 +49,7 @@ export function ProjectReviewAgent({ initialProjectId }: { initialProjectId?: st
   if (!projects.length) return <EmptyState icon={ClipboardList} title="No projects to review yet" />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="w-full max-w-md space-y-1.5">
           <Label htmlFor="review-project">Project</Label>
@@ -71,8 +71,8 @@ export function ProjectReviewAgent({ initialProjectId }: { initialProjectId?: st
       </div>
 
       {review && project && (
-        <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <section className="panel h-fit rounded-2xl p-5" aria-labelledby="review-summary">
+        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <section className="panel h-fit rounded-2xl p-4" aria-labelledby="review-summary">
             <h2 id="review-summary" className="sr-only">
               Summary
             </h2>
@@ -110,7 +110,7 @@ export function ProjectReviewAgent({ initialProjectId }: { initialProjectId?: st
               const items = review.checks.filter((c) => c.area === area);
               if (!items.length) return null;
               return (
-                <section key={area} className="panel rounded-2xl p-5" aria-labelledby={`area-${area}`}>
+                <section key={area} className="panel rounded-2xl p-4" aria-labelledby={`area-${area}`}>
                   <h3 id={`area-${area}`} className="text-sm font-medium">
                     {area}
                   </h3>

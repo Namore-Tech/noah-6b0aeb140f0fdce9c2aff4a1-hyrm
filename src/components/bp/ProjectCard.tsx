@@ -16,7 +16,7 @@ export function ProjectCard({ project: p, state }: { project: Project; state: Pu
   const done = p.milestones.filter((m) => m.status === "done").length;
 
   return (
-    <article className="panel lift group relative flex h-full flex-col rounded-2xl p-5">
+    <article className="panel lift group relative flex h-full flex-col gap-0 rounded-2xl p-3.5">
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span className="truncate">
           {p.category}
@@ -24,16 +24,16 @@ export function ProjectCard({ project: p, state }: { project: Project; state: Pu
         </span>
         <StatusPill status={p.status} />
       </div>
-      <h3 className="mt-3 line-clamp-1 text-base font-medium leading-snug">
+      <h3 className="mt-2 line-clamp-1 text-[15px] font-medium leading-snug">
         <Link to={`/projects/${p.id}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
           {p.title}
         </Link>
       </h3>
-      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.summary}</p>
+      <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground">{p.summary}</p>
 
       {p.milestones.length > 0 && (
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="mt-3">
+          <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
             <span>Milestones</span>
             <span className="font-mono tabular-nums">
               {done}/{p.milestones.length}
@@ -45,7 +45,8 @@ export function ProjectCard({ project: p, state }: { project: Project; state: Pu
         </div>
       )}
 
-      <div className="mt-auto flex items-center gap-4 whitespace-nowrap pt-5 text-xs text-muted-foreground">
+      <div className="h-3" aria-hidden />
+      <div className="mt-auto flex items-center gap-3 whitespace-nowrap border-t border-border pt-2.5 text-xs text-muted-foreground" style={{ marginTop: "auto" }}>
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="relative z-10 inline-flex items-center gap-1.5">

@@ -47,7 +47,7 @@ export default function Index() {
 
   if (loading || !state)
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <Skeleton className="h-36 w-full" />
         <div className="grid gap-4 md:grid-cols-3">
           <Skeleton className="h-52" />
@@ -61,13 +61,13 @@ export default function Index() {
   const featured = recs.length ? recs.map((r) => r.project) : active.slice(0, 4);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <section className="max-w-2xl">
-        <h1 className="text-3xl font-medium leading-tight sm:text-4xl">{me ? "Overview" : "Bring an idea. Find a builder."}</h1>
+        <h1 className="text-2xl font-medium leading-tight sm:text-3xl">{me ? "Overview" : "Bring an idea. Find a builder."}</h1>
         <p className="mt-3 text-base text-muted-foreground sm:text-lg">
           {me ? "Deadlines, requests and invitations across everything you own or joined" : "Owners post briefs with rewards escrowed on Solana. Builders join, ship the deliverables and get paid when their work is selected."}
         </p>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           {!connected && !actorId ? (
             <Button size="lg" onClick={() => setVisible(true)}>
               Connect wallet
@@ -86,7 +86,7 @@ export default function Index() {
       </section>
 
       {mine && (
-        <section aria-label="Your stats" className="panel grid grid-cols-2 gap-6 rounded-2xl p-5 sm:grid-cols-3 lg:grid-cols-5">
+        <section aria-label="Your stats" className="panel grid grid-cols-2 gap-4 rounded-2xl p-4 sm:grid-cols-3 lg:grid-cols-5">
           <Stat label="Owned" value={mine.owned.length} sub={`${mine.owned.filter((p) => p.status !== "completed" && p.status !== "cancelled").length} active`} />
           <Stat label="Joined" value={mine.joined.length} sub={mine.pending.length ? `${mine.pending.length} pending` : "active"} />
           <Stat label="Funding transactions" value={mine.fundTxs.length} sub="on-chain" />
@@ -136,12 +136,12 @@ export default function Index() {
         </section>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="space-y-10">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="space-y-5">
           {mine && mine.involved.length > 0 && (
             <section>
               <SectionHeading title="Your projects" />
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {mine.involved.slice(0, 4).map((p) => (
                   <ProjectCard key={p.id} project={p} state={state} />
                 ))}
@@ -163,7 +163,7 @@ export default function Index() {
             {featured.length === 0 ? (
               <EmptyState icon={Compass} title="No active projects" action={<Button asChild><Link to="/projects/new">Publish one</Link></Button>} />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {featured.map((p) => (
                   <ProjectCard key={p.id} project={p} state={state} />
                 ))}
@@ -172,8 +172,8 @@ export default function Index() {
           </section>
         </div>
 
-        <aside className="space-y-6">
-          <section className="panel rounded-2xl p-5">
+        <aside className="space-y-4">
+          <section className="panel rounded-2xl p-4">
             <h2 className="mb-3 text-sm font-medium">Coming up</h2>
             {!mine ? (
               <p className="text-sm text-muted-foreground">Connect a wallet to see your deadlines</p>
@@ -202,7 +202,7 @@ export default function Index() {
           </section>
 
           {mine && mine.wins.length > 0 && (
-            <section className="panel rounded-2xl p-5 text-sm">
+            <section className="panel rounded-2xl p-4 text-sm">
               <p className="font-medium">
                 {mine.wins.length} winning submission{mine.wins.length > 1 ? "s" : ""}
               </p>
@@ -210,7 +210,7 @@ export default function Index() {
             </section>
           )}
 
-          <section className="panel rounded-2xl p-5">
+          <section className="panel rounded-2xl p-4">
             <h2 className="mb-3 text-sm font-medium">Activity</h2>
             {state.activities.length === 0 ? (
               <p className="text-sm text-muted-foreground">No activity yet</p>

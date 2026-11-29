@@ -33,7 +33,9 @@ export function portfolio(m: MarketView) {
       const s = m.startups.find((x) => x.id === p.startupId);
       const last = m.stats[p.startupId]?.lastCents ?? s?.listingPriceCents ?? 0;
       const value = p.shares * last;
-      return { position: p, startup: s, last, value, pnl: value - p.costCents, avgCents: p.shares ? Math.round(p.costCents / p.shares) : 0 };
+      // Founder shares have no purchase cost, so profit/loss isn't meaningful for them.
+      const founder = s?.ownerId === p.profileId && p.costCents === 0;
+      return { position: p, startup: s, last, value, founder, pnl: founder ? 0 : value - p.costCents, avgCents: p.shares ? Math.round(p.costCents / p.shares) : 0 };
     });
   const holdings = rows.reduce((a, r) => a + r.value, 0);
   const cash = m.my.cash?.balanceCents ?? 0;

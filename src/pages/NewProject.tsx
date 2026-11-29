@@ -63,7 +63,7 @@ export default function NewProject() {
       <div className="mx-auto max-w-lg py-16 text-center">
         <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-2 text-muted-foreground">Connect your wallet to publish. Your wallet address becomes the project owner, and only it can manage on-chain escrow.</p>
-        <Button className="mt-6" onClick={() => setVisible(true)}>
+        <Button className="mt-4" onClick={() => setVisible(true)}>
           Connect wallet
         </Button>
       </div>
@@ -73,7 +73,7 @@ export default function NewProject() {
       <div className="mx-auto max-w-lg py-16 text-center">
         <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Create your profile first</h1>
         <p className="mt-2 text-muted-foreground">Builders see who owns a project before they join</p>
-        <Button className="mt-6" onClick={() => setProfileOpen(true)}>
+        <Button className="mt-4" onClick={() => setProfileOpen(true)}>
           Create profile
         </Button>
         <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
@@ -120,7 +120,7 @@ export default function NewProject() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-3xl space-y-10">
+    <form onSubmit={submit} className="mx-auto max-w-3xl space-y-3">
       <div>
         <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-1 text-muted-foreground">Clear deliverables and milestones help builders commit, and give the community something concrete to forecast.</p>
@@ -139,26 +139,28 @@ export default function NewProject() {
         <Field id="np-desc" label="Detailed description">
           <Textarea id="np-desc" rows={6} value={f.description} onChange={set("description")} required minLength={20} />
         </Field>
-        <div className="space-y-1.5">
-          <Label htmlFor="np-docs-upload">Brief documents</Label>
-          <p className="text-xs text-muted-foreground">Required. Attach at least one file builders can read before they join: a spec, design, research notes or a wireframe.</p>
-          <DocumentUploader
-            id="np-docs-upload"
-            value={documents}
-            invalid={docsError}
-            onChange={(d) => {
-              setDocuments(d);
-              if (d.length) setDocsError(false);
-            }}
-          />
-          {docsError && (
-            <p className="text-sm text-destructive" role="alert">
-              Attach at least one document to publish
-            </p>
-          )}
-        </div>
         <Field id="np-goals" label="Goals" hint="One per line">
           <Textarea id="np-goals" rows={3} value={f.goals} onChange={set("goals")} required />
+        </Field>
+      </Group>
+
+      <Group title="Documentation" hint="Required. Upload at least one file builders read before they join: a spec, design, research notes or a wireframe. PDF, DOCX, Markdown, text or images, up to 10 MB each">
+        <DocumentUploader
+          id="np-docs-upload"
+          value={documents}
+          invalid={docsError}
+          onChange={(d) => {
+            setDocuments(d);
+            if (d.length) setDocsError(false);
+          }}
+        />
+        {docsError && (
+          <p className="text-sm text-destructive" role="alert">
+            Upload at least one document to publish
+          </p>
+        )}
+        <Field id="np-docs" label="Documentation link (optional)" hint="If the docs also live online, for example a GitBook or Notion page">
+          <Input id="np-docs" type="url" value={f.docs} onChange={set("docs")} placeholder="https://" />
         </Field>
       </Group>
 
@@ -255,13 +257,10 @@ export default function NewProject() {
           <Field id="np-demo" label="Demo">
             <Input id="np-demo" type="url" value={f.demo} onChange={set("demo")} />
           </Field>
-          <Field id="np-docs" label="Documentation">
-            <Input id="np-docs" type="url" value={f.docs} onChange={set("docs")} />
-          </Field>
         </div>
       </Group>
 
-      <div className="flex justify-end gap-2 border-t pt-6">
+      <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="ghost" onClick={() => navigate(-1)}>
           Cancel
         </Button>
@@ -273,12 +272,18 @@ export default function NewProject() {
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  const id = `grp-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
-    <fieldset className="space-y-4">
-      <legend className="mb-2 text-lg font-medium">{title}</legend>
+    <section role="group" aria-labelledby={id} className="panel space-y-3 rounded-2xl p-4">
+      <div>
+        <h2 id={id} className="text-base font-medium">
+          {title}
+        </h2>
+        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      </div>
       {children}
-    </fieldset>
+    </section>
   );
 }
 

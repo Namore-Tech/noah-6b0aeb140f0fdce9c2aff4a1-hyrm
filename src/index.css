@@ -14,26 +14,27 @@ Semantic provenance colors stay consistent across themes:
 @layer base {
   :root {
     /* surfaces */
-    --background: 220 14% 97%;          /* #F6F7F9 */
-    --foreground: 222 24% 12%;          /* #171C26 */
+    /* Exchange-style light: white panels on a cool grey page, ink text (Binance-like neutrals). */
+    --background: 220 13% 95%;          /* #F0F1F4 */
+    --foreground: 213 15% 14%;          /* #1E2329 */
     --card: 0 0% 100%;
-    --card-foreground: 222 24% 12%;
+    --card-foreground: 213 15% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 24% 12%;
+    --popover-foreground: 213 15% 14%;
 
-    --primary: 222 24% 12%;
+    --primary: 204 82% 38%;             /* light-blue action, 5:1 with white text */
     --primary-foreground: 0 0% 100%;
     --secondary: 220 14% 94%;
-    --secondary-foreground: 222 24% 12%;
+    --secondary-foreground: 213 15% 14%;
     --muted: 220 14% 94%;
-    --muted-foreground: 220 9% 42%;     /* #616774, 5.6:1 on white */
+    --muted-foreground: 216 10% 46%;    /* #6B7484 */
     --accent: 220 14% 93%;
-    --accent-foreground: 222 24% 12%;
+    --accent-foreground: 213 15% 14%;
     --destructive: 356 72% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 89%;
-    --input: 220 13% 86%;
+    --border: 216 14% 91%;              /* #EAECEF */
+    --input: 216 12% 86%;
     --ring: 204 74% 52%;
 
     /* semantic */
@@ -44,8 +45,8 @@ Semantic provenance colors stay consistent across themes:
     --x402: 232 58% 56%;
     --ok: 152 58% 36%;
     --warn: 34 90% 36%;                 /* status only: needs attention */
-    --up: 162 82% 30%;                  /* market: price up (hollow candles) */
-    --down: 4 72% 50%;                  /* market: price down (filled candles) */
+    --up: 158 96% 33%;                  /* market: price up (#03A66D) */
+    --down: 351 63% 50%;                /* market: price down (#CF304A) */
 
     /* chart categorical slots (validated: lightness band, chroma, CVD ΔE ≥ 8, contrast vs surface) */
     --opt-1: 204 74% 47%;
@@ -68,16 +69,16 @@ Semantic provenance colors stay consistent across themes:
     --shadow-lg: 0 16px 40px hsl(220 20% 10% / 0.12);
 
     /* shape & motion */
-    --radius: 0.75rem;                  /* xl 12: inner blocks; lg 8: buttons, inputs */
-    --radius-sm: 0.375rem;              /* md 6: tags, tab triggers */
-    --radius-lg: 0.875rem;              /* 2xl 14: cards and panels */
+    --radius: 0.375rem;                 /* xl/lg 6: buttons, inputs, inner blocks */
+    --radius-sm: 0.25rem;               /* md 4: tags, tab triggers */
+    --radius-lg: 0.5rem;                /* 2xl 8: cards and panels */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --dur-fast: 150ms;
     --dur-base: 200ms;
     --dur-slow: 320ms;
 
 
-    --sidebar-background: 220 14% 98%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 24% 12%;
     --sidebar-primary: 222 24% 12%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -88,27 +89,27 @@ Semantic provenance colors stay consistent across themes:
   }
 
   .dark {
-    /* Midnight black: near-black with a faint blue cast, graphite-black surfaces. */
-    --background: 228 32% 4%;           /* #07080C */
-    --foreground: 225 40% 97%;          /* #F3F5FA */
-    --card: 228 20% 8%;                 /* #101218 */
-    --card-foreground: 225 40% 97%;
-    --popover: 228 20% 9%;
-    --popover-foreground: 225 40% 97%;
+    /* Midnight exchange: #0B0E11 page, #181A20 panels, #2B3139 lines (Binance-like). */
+    --background: 216 22% 5%;           /* #0B0E11 */
+    --foreground: 210 17% 93%;          /* #EAECEF */
+    --card: 225 12% 11%;                /* #181A20 */
+    --card-foreground: 210 17% 93%;
+    --popover: 213 15% 14%;             /* #1E2329 */
+    --popover-foreground: 210 17% 93%;
 
-    --primary: 225 40% 97%;
-    --primary-foreground: 228 32% 5%;
-    --secondary: 228 16% 12%;
-    --secondary-foreground: 225 40% 97%;
-    --muted: 228 16% 11%;
-    --muted-foreground: 222 14% 64%;    /* #929CAF-ish on black */
-    --accent: 228 16% 14%;
-    --accent-foreground: 225 40% 97%;
+    --primary: 203 88% 70%;             /* light-blue action, dark text */
+    --primary-foreground: 216 22% 5%;
+    --secondary: 213 15% 14%;
+    --secondary-foreground: 210 17% 93%;
+    --muted: 213 15% 14%;
+    --muted-foreground: 215 10% 57%;    /* #848E9C */
+    --accent: 213 15% 16%;
+    --accent-foreground: 210 17% 93%;
     --destructive: 356 80% 66%;
     --destructive-foreground: 228 32% 5%;
 
-    --border: 228 14% 15%;
-    --input: 228 14% 18%;
+    --border: 214 14% 20%;              /* #2B3139 */
+    --input: 214 13% 24%;
     --ring: 203 85% 66%;
 
     --brand: 203 88% 70%;               /* light blue on midnight */
@@ -118,8 +119,8 @@ Semantic provenance colors stay consistent across themes:
     --x402: 230 90% 78%;
     --ok: 152 50% 58%;
     --warn: 38 82% 60%;
-    --up: 160 60% 48%;
-    --down: 3 78% 63%;
+    --up: 157 87% 43%;                  /* #0ECB81 */
+    --down: 352 91% 62%;                /* #F6465D */
 
     --opt-1: 203 79% 58%;
     --opt-2: 19 72% 54%;
@@ -138,7 +139,7 @@ Semantic provenance colors stay consistent across themes:
     --shadow-lg: 0 24px 56px -14px hsl(230 50% 1% / 0.9), 0 6px 16px -6px hsl(230 50% 1% / 0.65);
 
 
-    --sidebar-background: 228 30% 3%;
+    --sidebar-background: 225 12% 11%;
     --sidebar-foreground: 225 30% 92%;
     --sidebar-primary: 225 40% 97%;
     --sidebar-primary-foreground: 228 32% 5%;
@@ -210,15 +211,14 @@ Semantic provenance colors stay consistent across themes:
   /* Solid raised surface for cards and panels: hairline + small neutral shadow (none in dark). */
   .panel {
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--foreground) / 0.08);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid hsl(var(--border));
   }
   .dark .panel {
     box-shadow: none;
   }
   /* Top and bottom bars: content scrolls under them, so they get a light frost. */
   .topbar {
-    background: hsl(var(--background) / 0.82);
+    background: hsl(var(--card) / 0.92);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
   }
@@ -262,8 +262,8 @@ Semantic provenance colors stay consistent across themes:
   font-family: "Geist Variable", system-ui, sans-serif !important;
   font-weight: 500 !important;
   font-size: 14px !important;
-  height: 36px !important;
-  border-radius: 8px !important;
+  height: 32px !important;
+  border-radius: 6px !important;
   padding: 0 16px !important;
   white-space: nowrap !important;
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease) !important;

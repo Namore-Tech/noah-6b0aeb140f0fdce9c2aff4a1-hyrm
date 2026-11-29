@@ -603,7 +603,7 @@ function recordPayment(ctx: Ctx, raw: unknown) {
     isDemo: s.isDemo,
   };
   ctx.db.payments.push(p);
-  activity(ctx, "payment_recorded", `${s.ticker} recorded a ${p.direction === "in" ? "incoming" : "outgoing"} ${p.category} payment of ${p.amount} ${p.asset}`);
+  activity(ctx, "payment_recorded", `${s.ticker} recorded ${p.direction === "in" ? "an incoming" : "an outgoing"} ${p.category} payment of ${p.amount} ${p.asset}`);
   return { id: p.id };
 }
 

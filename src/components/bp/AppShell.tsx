@@ -119,110 +119,82 @@ export function AppShell({ children }: { children: ReactNode }) {
   const needsProfile = session === "signed_in" && !me;
 
   return (
-    <div className="min-h-screen md:pl-16 xl:pl-60">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
+    <div className="min-h-screen pb-16 md:pb-0">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
 
-      {/* Sidebar: icon rail on tablet, labelled on wide screens */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-16 flex-col border-r border-foreground/[0.08] bg-sidebar md:flex xl:w-60">
-        <div className="flex h-14 items-center justify-center px-4 xl:justify-start">
-          <span className="xl:hidden">
-            <Logo compact />
-          </span>
-          <span className="hidden xl:block">
-            <Logo />
-          </span>
-        </div>
-        <nav className="mt-4 flex flex-col gap-0.5 px-3" aria-label="Main">
-          {NAV.map((n) => (
-            <Tooltip key={n.to}>
-              <TooltipTrigger asChild>
-                <span className="block">
-                <NavLink
-                  to={n.to}
-                  end={n.end}
-                  className={({ isActive }) =>
-                    cn(
-                      "flex h-9 items-center justify-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors duration-fast ease-smooth hover:bg-foreground/[0.04] hover:text-foreground xl:justify-start",
-                      isActive && "bg-foreground/[0.06] text-foreground",
-                    )
-                  }
-                >
-                  <n.icon className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="sr-only xl:not-sr-only">{n.label}</span>
-                </NavLink>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="right" className="xl:hidden">
+      <header className="topbar sticky top-0 z-30 border-b border-border">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-6 px-4 lg:px-6">
+          <Logo />
+          <nav className="hidden h-full items-stretch gap-1 md:flex" aria-label="Main">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  cn(
+                    "relative flex items-center gap-1.5 px-2.5 text-sm text-muted-foreground transition-colors duration-fast hover:text-foreground",
+                    isActive && !(n.to === "/projects" && location.pathname === "/projects/new") && "text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand",
+                  )
+                }
+              >
                 {n.label}
-              </TooltipContent>
-            </Tooltip>
-          ))}
-        </nav>
-        <div className="mt-auto flex h-12 items-center justify-center gap-2 border-t border-foreground/[0.06] px-4 text-xs text-muted-foreground xl:justify-start" title={`Solana ${SOLANA_CLUSTER}`}>
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-chain" aria-hidden />
-          <span className="hidden xl:inline">Solana {SOLANA_CLUSTER}</span>
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-col pb-20 md:pb-0">
-        <header className="topbar sticky top-0 z-30 border-b border-foreground/[0.08]">
-          <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="md:hidden">
-                <Logo compact />
+              </NavLink>
+            ))}
+          </nav>
+          <div className="ml-auto flex min-w-0 items-center gap-3">
+            {mode === "demo" ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="hidden cursor-default items-center gap-1.5 text-xs text-muted-foreground lg:inline-flex">
+                    <FlaskConical className="h-3.5 w-3.5" aria-hidden /> Demo data
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[260px]">Sample people and projects are marked Demo and saved in this browser. Set VITE_API_URL to use the shared backend.</TooltipContent>
+              </Tooltip>
+            ) : (
+              <span className="hidden items-center gap-1.5 text-xs text-muted-foreground lg:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-up" aria-hidden /> Live
               </span>
-              {mode === "demo" ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="inline-flex cursor-default items-center gap-1.5 text-xs text-muted-foreground">
-                      <FlaskConical className="h-3.5 w-3.5" aria-hidden />
-                      <span className="hidden sm:inline">Demo data, saved in this browser</span>
-                      <span className="sm:hidden">Demo</span>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-[260px]">Sample people and projects are marked Demo. Set VITE_API_URL to use the shared backend.</TooltipContent>
-                </Tooltip>
-              ) : (
-                <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden /> Live
-                </span>
-              )}
-            </div>
+            )}
+            <span className="hidden items-center gap-1.5 text-xs text-muted-foreground xl:inline-flex" title={`Solana ${SOLANA_CLUSTER}`}>
+              <span className="h-1.5 w-1.5 rounded-full bg-chain" aria-hidden /> {SOLANA_CLUSTER}
+            </span>
             <SessionControls />
           </div>
-          {error && (
-            <div role="alert" className="border-t border-destructive/20 bg-destructive/10 px-4 py-2 text-sm text-destructive md:px-6">
-              Can't load data: {error}
-            </div>
-          )}
-          {needsProfile && location.pathname !== "/" && (
-            <div className="flex flex-wrap items-center gap-2 border-t border-foreground/[0.06] px-4 py-2 text-sm md:px-6">
-              <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
-              <span className="text-muted-foreground">Create a profile to join, vote and submit</span>
-              <button className="font-medium underline-offset-4 hover:underline" onClick={() => setProfileOpen(true)}>
-                Create profile
-              </button>
-            </div>
-          )}
-        </header>
+        </div>
+        {error && (
+          <div role="alert" className="border-t border-destructive/20 bg-destructive/10 px-4 py-1.5 text-sm text-destructive lg:px-6">
+            Can't load data: {error}
+          </div>
+        )}
+        {needsProfile && location.pathname !== "/" && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-1.5 text-sm lg:px-6">
+            <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <span className="text-muted-foreground">Create a profile to join, vote, trade and submit</span>
+            <button className="font-medium text-brand underline-offset-4 hover:underline" onClick={() => setProfileOpen(true)}>
+              Create profile
+            </button>
+          </div>
+        )}
+      </header>
 
-        <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:px-8">
-          <motion.div key={location.pathname} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
-            {children}
-          </motion.div>
-        </main>
-      </div>
+      <main id="main" className="mx-auto w-full max-w-[1600px] px-4 py-5 lg:px-6">
+        <motion.div key={location.pathname} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
+          {children}
+        </motion.div>
+      </main>
 
       {/* Mobile tab bar */}
-      <nav className="topbar fixed inset-x-0 bottom-0 z-40 grid border-t border-foreground/[0.08] px-1 pb-[env(safe-area-inset-bottom)] md:hidden" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }} aria-label="Main">
+      <nav className="topbar fixed inset-x-0 bottom-0 z-40 grid border-t border-border px-1 pb-[env(safe-area-inset-bottom)] md:hidden" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }} aria-label="Main">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) => cn("flex flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground transition-colors duration-fast", isActive && "text-foreground")}
+            className={({ isActive }) => cn("flex flex-col items-center gap-0.5 py-1.5 text-[10px] text-muted-foreground transition-colors duration-fast", isActive && !(n.to === "/projects" && location.pathname === "/projects/new") && "text-brand")}
           >
             <n.icon className="h-5 w-5" aria-hidden />
             {n.short ?? n.label}

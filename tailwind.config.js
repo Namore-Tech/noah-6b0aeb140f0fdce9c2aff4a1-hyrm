@@ -73,9 +73,9 @@ export default {
       borderRadius: {
         xl: "var(--radius)",
         "2xl": "var(--radius-lg)",
-        lg: "calc(var(--radius) - 4px)",
+        lg: "var(--radius)",
         md: "var(--radius-sm)",
-        sm: "calc(var(--radius-sm) - 2px)",
+        sm: "2px",
       },
       boxShadow: {
         sm: "var(--shadow-sm)",

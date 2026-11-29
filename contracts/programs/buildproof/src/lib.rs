@@ -17,7 +17,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
 
-declare_id!("BZnkqhu8NXvw5a93PbTvPkGp1iLC9udCimmdhCuiC7HZ");
+declare_id!("F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4");
 
 pub const MAX_TITLE_LEN: usize = 64;
 pub const MAX_URI_LEN: usize = 200;

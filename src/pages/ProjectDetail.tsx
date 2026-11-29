@@ -80,7 +80,7 @@ export default function ProjectDetail() {
             ))}
           </TabsList>
         </div>
-        <div className="mt-6">
+        <div className="mt-4">
           <TabsContent value="overview">
             <Overview project={project} state={state} onTab={setTab} />
           </TabsContent>
@@ -181,7 +181,7 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
   }
 
   return (
-    <header className="panel flex flex-col gap-5 rounded-2xl p-5 sm:p-6 lg:flex-row lg:items-start">
+    <header className="panel flex flex-col gap-5 rounded-2xl p-4 lg:flex-row lg:items-start">
       <ProjectGlyph category={project.category} title={project.title} size={56} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -300,7 +300,7 @@ function ProofStrip({ project, state, onTab }: { project: Project; state: Public
             : "Account not found";
 
   return (
-    <div className="panel grid gap-6 rounded-2xl p-5 md:grid-cols-3">
+    <div className="panel grid gap-4 rounded-2xl p-4 md:grid-cols-3">
       <button className="w-full min-w-0 rounded-lg text-left" onClick={() => onTab("milestones")}>
         <Lane label="Built" value={progress} tone="built" provenance="offchain" detail={project.milestones.length ? `${done} of ${project.milestones.length} milestones done` : "No milestones defined"} />
       </button>
@@ -335,9 +335,9 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
   ].filter((l) => l.href);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-6">
-        <section className="panel rounded-2xl p-5 sm:p-6">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="space-y-4">
+        <section className="panel rounded-2xl p-4">
           <h2 className="mb-2 text-base font-medium">About</h2>
           <p className="max-w-prose whitespace-pre-line leading-relaxed text-foreground/90">{project.description}</p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -360,7 +360,7 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
 
         <ProjectDocuments projectId={project.id} canManage={canManage} />
 
-        <section className="panel rounded-2xl p-5 sm:p-6">
+        <section className="panel rounded-2xl p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-medium">Deliverables</h2>
             <span className="label">
@@ -388,8 +388,8 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
         </section>
       </div>
 
-      <aside className="space-y-6">
-        <section className="panel rounded-2xl p-5">
+      <aside className="space-y-4">
+        <section className="panel rounded-2xl p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-medium">Team</h2>
             <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => onTab("team")}>
@@ -416,7 +416,7 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
           </ul>
         </section>
         {openForecast && <ForecastCard forecast={openForecast} project={project} state={state} compact />}
-        <section className="panel rounded-2xl p-5">
+        <section className="panel rounded-2xl p-4">
           <h2 className="mb-2 text-sm font-medium">Skills</h2>
           <div className="flex flex-wrap gap-1.5">
             {project.skills.map((s) => (

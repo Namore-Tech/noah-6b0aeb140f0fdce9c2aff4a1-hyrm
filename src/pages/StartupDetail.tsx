@@ -40,7 +40,7 @@ export default function StartupDetail() {
   const holders = m.holders.filter((h) => h.startupId === s.id).sort((a, b) => b.shares - a.shares);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Link to={`/market?s=${s.ticker}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Market
       </Link>
@@ -53,7 +53,7 @@ export default function StartupDetail() {
             <TestMarketTag />
             {s.status === "halted" && <span className="text-down">Trading halted</span>}
           </div>
-          <h1 className="mt-1 text-3xl font-medium">{s.name}</h1>
+          <h1 className="mt-1 text-2xl font-medium">{s.name}</h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">{s.tagline}</p>
         </div>
         <div className="text-right">
@@ -67,7 +67,7 @@ export default function StartupDetail() {
         </div>
       </header>
 
-      <dl className="panel grid grid-cols-2 gap-5 rounded-2xl p-5 sm:grid-cols-3 lg:grid-cols-6">
+      <dl className="panel grid grid-cols-2 gap-5 rounded-2xl p-4 sm:grid-cols-3 lg:grid-cols-6">
         <Fact label="Market cap" value={fmtUsd(st.lastCents * s.totalShares)} sub="last price × shares" />
         <Fact label="Shares" value={s.totalShares.toLocaleString("en-US")} sub={`listed at ${fmtPrice(s.listingPriceCents)}`} />
         <Fact label="Shareholders" value={holders.filter((h) => h.profileId !== s.ownerId && !BOT_IDS.includes(h.profileId)).length.toLocaleString("en-US")} sub="outside the founder" />
@@ -157,8 +157,8 @@ function Overview({ startup: s, state }: { startup: Startup; state: PublicState 
   const treasury = useTreasury(s.treasuryWallet, !s.isDemo);
   const n = Math.floor(Number(shares) || 0);
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="panel rounded-2xl p-5">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="panel rounded-2xl p-4">
         <h2 className="text-base font-medium">About</h2>
         <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{s.description}</p>
         <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
@@ -186,7 +186,7 @@ function Overview({ startup: s, state }: { startup: Startup; state: PublicState 
       </section>
 
       <div className="space-y-4">
-        <section className="panel rounded-2xl p-5" aria-labelledby="offer-title">
+        <section className="panel rounded-2xl p-4" aria-labelledby="offer-title">
           <h2 id="offer-title" className="text-base font-medium">
             Offering
           </h2>
@@ -223,7 +223,7 @@ function Overview({ startup: s, state }: { startup: Startup; state: PublicState 
           )}
         </section>
 
-        <section className="panel rounded-2xl p-5" aria-labelledby="treasury-title">
+        <section className="panel rounded-2xl p-4" aria-labelledby="treasury-title">
           <div className="flex items-center justify-between">
             <h2 id="treasury-title" className="text-base font-medium">
               Treasury on Solana
@@ -266,7 +266,7 @@ function Financials({ startup: s, state, isFounder }: { startup: Startup; state:
   if (!reports.length) return <EmptyState icon={CircleAlert} title="No financial reports yet">{isFounder ? "Publish your first report from the founder tools above" : "The company hasn't published a report"}</EmptyState>;
   return (
     <div className="space-y-4">
-      <section className="panel rounded-2xl p-5">
+      <section className="panel rounded-2xl p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-medium">Revenue and expenses</h2>
           <SourceTag kind={s.isDemo ? "demo" : "self"} />
@@ -297,7 +297,7 @@ function ReportCard({ report: r, startup: s, state, isFounder }: { report: Finan
   const [busy, setBusy] = useState(false);
   const docs = state.documents.filter((d) => r.documentIds.includes(d.id));
   return (
-    <article className="panel rounded-2xl p-5">
+    <article className="panel rounded-2xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">
           {r.period} <span className="text-sm font-normal text-muted-foreground">to {fmtDate(r.periodEnd)}</span>
@@ -364,7 +364,7 @@ function Dividends({ startup: s, state }: { startup: Startup; state: PublicState
   return (
     <div className="space-y-3">
       {list.map((d) => (
-        <details key={d.id} className="panel group rounded-2xl p-5">
+        <details key={d.id} className="panel group rounded-2xl p-4">
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium">
@@ -409,7 +409,7 @@ function Payments({ startup: s, state }: { startup: Startup; state: PublicState 
   const list = state.market.payments.filter((p) => p.startupId === s.id).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
   if (!list.length) return <EmptyState icon={CircleAlert} title="No payments recorded yet">Founders record treasury transactions by signature, and anyone can check them against Solana</EmptyState>;
   return (
-    <section className="panel overflow-x-auto rounded-2xl p-5">
+    <section className="panel overflow-x-auto rounded-2xl p-4">
       <p className="mb-3 text-sm text-muted-foreground">Each record points to a Solana transaction. Your browser checks that it exists, succeeded, and moved money in or out of the treasury</p>
       <table className="w-full min-w-[720px] text-sm">
         <thead>
@@ -461,7 +461,7 @@ function PaymentRow({ p, treasury }: { p: CompanyPayment; treasury?: string }) {
 
 function Holders({ startup: s, state, holders }: { startup: Startup; state: PublicState; holders: { profileId: string; shares: number }[] }) {
   return (
-    <section className="panel overflow-x-auto rounded-2xl p-5">
+    <section className="panel overflow-x-auto rounded-2xl p-4">
       <p className="mb-3 text-sm text-muted-foreground">The full shareholder register, public so every holder can see who owns the company</p>
       <table className="w-full min-w-[480px] text-sm">
         <thead>

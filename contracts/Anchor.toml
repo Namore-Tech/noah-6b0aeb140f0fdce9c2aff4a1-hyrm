@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-buildproof = "BZnkqhu8NXvw5a93PbTvPkGp1iLC9udCimmdhCuiC7HZ"
+buildproof = "F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4"
 
 [programs.devnet]
-buildproof = "BZnkqhu8NXvw5a93PbTvPkGp1iLC9udCimmdhCuiC7HZ"
+buildproof = "F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4"
 
 [provider]
 cluster = "devnet"

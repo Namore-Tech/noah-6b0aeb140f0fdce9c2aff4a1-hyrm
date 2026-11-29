@@ -122,7 +122,7 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
   const hint = !isOpen ? null : !actorId ? "Connect a wallet to vote" : !me ? "Create a profile to vote" : myVote ? (f.allowVoteChange ? "You can change your vote until close" : "Your vote is final") : "Votes are free and off-chain";
 
   return (
-    <article className={cn("panel rounded-2xl", compact ? "p-4" : "p-5")}>
+    <article className={cn("panel rounded-2xl", compact ? "p-4" : "p-4")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">

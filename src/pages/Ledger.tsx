@@ -1,3 +1,4 @@
+import { ProgramCard } from "@/components/bp/ProgramCard";
 import { Link } from "react-router-dom";
 import { ScrollText } from "lucide-react";
 import { useData } from "@/lib/data/DataProvider";
@@ -13,11 +14,13 @@ export default function Ledger() {
   const receipts = state.myReceipts;
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Ledger</h1>
         <p className="mt-1 max-w-2xl text-muted-foreground">Escrow transactions and x402 receipts, kept apart. x402 never funds escrow.</p>
       </div>
+
+      <ProgramCard />
 
       <section>
         <div className="mb-3 flex items-center gap-2">

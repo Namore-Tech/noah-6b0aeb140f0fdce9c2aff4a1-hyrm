@@ -9,7 +9,7 @@ KP="${1:-target/deploy/buildproof-keypair.json}"
 NEW=$(solana-keygen pubkey "$KP")
 OLD=$(grep -oE 'declare_id!\("[1-9A-HJ-NP-Za-km-z]+"\)' programs/buildproof/src/lib.rs | grep -oE '"[^"]+"' | tr -d '"')
 [ "$NEW" = "$OLD" ] && { echo "Program ID already $NEW"; exit 0; }
-FILES=(programs/buildproof/src/lib.rs Anchor.toml ../src/lib/solana/idl/buildproof.json ../vitest.config.ts)
+FILES=(programs/buildproof/src/lib.rs Anchor.toml ../src/lib/solana/idl/buildproof.json ../vitest.config.ts ../src/lib/config.ts ../.env.example)
 for f in "${FILES[@]}"; do
   sed -i.bak "s/$OLD/$NEW/g" "$f" && rm -f "$f.bak"
 done

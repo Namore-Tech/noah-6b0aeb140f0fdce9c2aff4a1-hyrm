@@ -47,7 +47,7 @@ export default function QuestPulsePage() {
 
   if (loading || !state || !stats)
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <Skeleton className="h-10 w-64" />
         <div className="grid gap-4 sm:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -66,7 +66,7 @@ export default function QuestPulsePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight">
+          <h1 className="flex items-center gap-2.5 text-2xl font-medium tracking-tight">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pulse/15 text-pulse">
               <Radio className="h-5 w-5" aria-hidden />
             </span>
@@ -93,8 +93,8 @@ export default function QuestPulsePage() {
         />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="panel rounded-2xl p-5" aria-labelledby="daily-title">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className="panel rounded-2xl p-4" aria-labelledby="daily-title">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="daily-title" className="text-base font-medium">
               Votes per day
@@ -104,7 +104,7 @@ export default function QuestPulsePage() {
           <DailyBars data={daily} label="Votes per day" />
         </section>
 
-        <section className="panel rounded-2xl p-5" aria-labelledby="proj-title">
+        <section className="panel rounded-2xl p-4" aria-labelledby="proj-title">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 id="proj-title" className="text-base font-medium">
               Sentiment by project

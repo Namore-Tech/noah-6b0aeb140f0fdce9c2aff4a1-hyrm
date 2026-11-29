@@ -7,6 +7,6 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     environment: "node",
     // Program ID baked into contracts/target/deploy/buildproof.so (declare_id!) for the LiteSVM client test.
-    env: { VITE_BUILDPROOF_PROGRAM_ID: "BZnkqhu8NXvw5a93PbTvPkGp1iLC9udCimmdhCuiC7HZ" },
+    env: { VITE_BUILDPROOF_PROGRAM_ID: "F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4" },
   },
 });

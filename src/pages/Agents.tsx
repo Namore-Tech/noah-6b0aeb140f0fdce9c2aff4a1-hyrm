@@ -25,7 +25,7 @@ export default function Agents() {
   const [params, setParams] = useSearchParams();
   const tab = AGENT_TABS.includes(params.get("agent") ?? "") ? params.get("agent")! : "scout";
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Agents</h1>
         <p className="mt-1 max-w-2xl text-muted-foreground">Find work, check a brief, plan milestones and review submissions for free. Market research is paid per request over x402</p>
@@ -56,7 +56,7 @@ export default function Agents() {
             <ClipboardCheck className="h-4 w-4" /> Submission Review
           </TabsTrigger>
         </TabsList>
-        <div className="mt-6">
+        <div className="mt-4">
           <TabsContent value="scout">
             <Scout />
           </TabsContent>
@@ -70,7 +70,7 @@ export default function Agents() {
             <ResearchAgent />
           </TabsContent>
           <TabsContent value="review">
-            <div className="max-w-2xl space-y-3 panel rounded-2xl p-5 text-sm">
+            <div className="max-w-2xl space-y-3 panel rounded-2xl p-4 text-sm">
               <p>
                 The Submission Review Assistant runs on each submission for the project owner: open a project you own, go to <span className="font-medium">Submissions</span>, and choose <span className="font-medium">Run review assistant</span>.
               </p>
@@ -111,7 +111,7 @@ function Scout() {
             const days = daysLeft(m.project.deadline);
             const slots = Math.max(0, m.project.maxParticipants - participantCount(state!, m.project.id));
             return (
-              <li key={m.project.id} className="panel lift rounded-2xl p-5">
+              <li key={m.project.id} className="panel lift rounded-2xl p-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <div className="min-w-0">
                     <Link to={`/projects/${m.project.id}`} className="font-medium hover:underline underline-offset-4">
@@ -186,7 +186,7 @@ function MilestoneAssistant() {
       </div>
       <ol className="space-y-3">
         {drafts.map((d, i) => (
-          <li key={i} className="panel rounded-2xl p-5">
+          <li key={i} className="panel rounded-2xl p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-medium">{d.title}</h3>
@@ -472,7 +472,7 @@ function StepCard({ step: s }: { step: Step }) {
     s.status === "done" ? <CheckCircle2 className="h-5 w-5 text-ok" /> : s.status === "failed" ? <XCircle className="h-5 w-5 text-destructive" /> : s.status === "skipped" ? <MinusCircle className="h-5 w-5 text-muted-foreground" /> : <Loader2 className="h-5 w-5 animate-spin" />;
   const label: Record<StepStatus, string> = { queued: "Queued", probing: "Checking price…", awaiting_approval: "Waiting for your approval", paying: "Paying and fetching…", done: "Done", skipped: "Skipped", failed: "Failed" };
   return (
-    <article className="panel rounded-2xl p-5">
+    <article className="panel rounded-2xl p-4">
       <div className="flex flex-wrap items-center gap-3">
         {icon}
         <h3 className="min-w-0 flex-1 font-medium">{s.label}</h3>
@@ -496,7 +496,7 @@ function ReportView({ data }: { data: unknown }) {
     const a = d as ProjectAnalysis;
     return (
       <div className="mt-4 space-y-3 border-t pt-4 text-sm">
-        <div className="flex flex-wrap gap-6">
+        <div className="flex flex-wrap gap-4">
           <div>
             <div className="text-muted-foreground">Health</div>
             <div className="text-2xl font-medium tracking-tight">

@@ -156,7 +156,7 @@ export function PersonName({ profile, fallbackId }: { profile?: Profile | null; 
 
 export function EmptyState({ icon: Icon, title, children, action }: { icon: LucideIcon; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-foreground/10 px-6 py-12 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-8 text-center">
       <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-foreground/[0.05]">
         <Icon className="h-5 w-5 text-muted-foreground" aria-hidden />
       </span>
@@ -215,7 +215,7 @@ export function Stat({ label, value, sub, icon: Icon }: { label: string; value: 
         {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
         {label}
       </div>
-      <div className="mt-1 text-2xl font-medium tabular-nums tracking-tight">{value}</div>
+      <div className="mt-0.5 font-mono text-xl font-medium tabular-nums">{value}</div>
       {sub && <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div>}
     </div>
   );
@@ -223,9 +223,9 @@ export function Stat({ label, value, sub, icon: Icon }: { label: string; value: 
 
 export function SectionHeading({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-2.5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="text-lg font-medium">{title}</h2>
+        <h2 className="text-base font-medium">{title}</h2>
         {children && <p className="mt-0.5 text-sm text-muted-foreground">{children}</p>}
       </div>
       {action}

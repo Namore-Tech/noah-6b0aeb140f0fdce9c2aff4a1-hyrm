@@ -34,7 +34,7 @@ export function TeamSection({ project, state }: { project: Project; state: Publi
   const former = all.filter((m) => m.status === "left");
 
   return (
-    <section aria-labelledby="team-title" className="space-y-6">
+    <section aria-labelledby="team-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="team-title" className="text-lg font-medium">

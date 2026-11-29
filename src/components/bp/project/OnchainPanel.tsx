@@ -11,6 +11,7 @@ import { useOnchainTx, type TxState } from "@/lib/solana/useOnchainTx";
 import { AddressLink, InfoTip, ProvenanceBadge, TxLink } from "../primitives";
 import { useConfirm } from "../ConfirmDialog";
 import { PROGRAM_ID, SOLANA_CLUSTER } from "@/lib/config";
+import { ProgramCard } from "@/components/bp/ProgramCard";
 import { myMembership, profileById, submissionsOf, timeAgo } from "@/lib/selectors";
 
 export function useOnchainProject(project: Project) {
@@ -145,7 +146,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
       </div>
 
       <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
-        <div className="panel rounded-2xl p-5">
+        <div className="panel rounded-2xl p-4">
           <div className="flex items-center justify-between">
             <span className="label">Planned reward</span>
             <ProvenanceBadge kind="offchain" />
@@ -154,7 +155,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
           <p className="mt-1 text-xs text-muted-foreground">Owner's stated intent, not proof of funding</p>
         </div>
 
-        <div className={`panel rounded-2xl p-5 ${c?.verifiedFunded ? "ring-1 ring-inset ring-chain/30" : ""}`}>
+        <div className={`panel rounded-2xl p-4 ${c?.verifiedFunded ? "ring-1 ring-inset ring-chain/30" : ""}`}>
           <div className="flex items-center justify-between">
             <span className="label">Escrow</span>
             <ProvenanceBadge kind="onchain" />
@@ -212,7 +213,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
       )}
 
       {chain.configured && (
-        <div className="panel rounded-2xl p-5">
+        <div className="panel rounded-2xl p-4">
           {!wallet ? (
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <Wallet className="h-4 w-4" /> Connect a wallet to sign on-chain actions.
@@ -350,6 +351,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
           </ul>
         </div>
       )}
+      <ProgramCard compact />
     </section>
   );
 }

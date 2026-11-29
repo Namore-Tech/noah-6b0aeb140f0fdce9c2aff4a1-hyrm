@@ -82,22 +82,29 @@ cp target/idl/buildproof.json ../src/lib/solana/idl/buildproof.json
 
 ## Deploy to Devnet
 
+**Program address: `F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4`.** It's set in `lib.rs`,
+`Anchor.toml`, the frontend IDL and `src/lib/config.ts` (the app's default). Deploying at that
+address needs its keypair, `buildproof-keypair.json`, which is kept out of git and was handed
+to the repo owner separately. Put it at `contracts/target/deploy/buildproof-keypair.json`.
+
 ```bash
 solana config set --url devnet
-solana-keygen new -o ~/.config/solana/id.json           # if you don't have a deployer wallet
-solana airdrop 5                                         # or https://faucet.solana.com (~2.4 SOL needed for a 330 KB program)
+solana-keygen new -o ~/.config/solana/id.json           # deployer wallet, if you don't have one
+solana airdrop 2 && solana airdrop 2                     # or https://faucet.solana.com (~2.4 SOL for a 330 KB program)
 
 cd contracts
-solana-keygen new -o target/deploy/buildproof-keypair.json --force   # your program address (keep it secret)
-./scripts/sync-program-id.sh                              # writes the new ID into lib.rs, Anchor.toml, IDL, tests
-cargo build-sbf --manifest-path programs/buildproof/Cargo.toml
+cargo build-sbf --manifest-path programs/buildproof/Cargo.toml   # or use the buildproof.so you were given
 solana program deploy target/deploy/buildproof.so --program-id target/deploy/buildproof-keypair.json
-# (Anchor CLI users: `anchor deploy --provider.cluster devnet`)
+solana program show F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4   # confirm
 ```
 
-Then set `VITE_BUILDPROOF_PROGRAM_ID=<program id>` in the app's `.env` and restart Vite. The Funding tab on each project will create, fund, select, claim and cancel through this program.
+The deployer wallet becomes the upgrade authority. The app's Ledger page and each project's
+Funding tab show the address and check live whether it's deployed.
 
-The committed `declare_id!` (`BZnkqhu8…`) is a development ID used by the tests. Its keypair is not distributed, so you must run `sync-program-id.sh` with your own keypair before deploying.
+**Using your own address instead:** create a new keypair
+(`solana-keygen new -o target/deploy/buildproof-keypair.json --force`), run
+`./scripts/sync-program-id.sh` (updates lib.rs, Anchor.toml, IDL, tests, `src/lib/config.ts`,
+`.env.example`), rebuild, deploy, and set `VITE_BUILDPROOF_PROGRAM_ID` on Vercel.
 
 ## Frontend integration
 

@@ -30,8 +30,8 @@ export default function ProfilePage() {
   const isMe = actorId === profile.id;
 
   return (
-    <div className="space-y-10">
-      <header className="flex flex-wrap items-start gap-6">
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-start gap-4">
         <PersonAvatar profile={profile} size={88} link={false} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +75,7 @@ export default function ProfilePage() {
         )}
       </header>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <section>
           <h2 className="mb-3 text-lg font-medium">Projects</h2>
           {memberships.length === 0 ? (

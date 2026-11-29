@@ -152,7 +152,7 @@ export function ProjectDocuments({ projectId, canManage }: { projectId: string; 
   }
 
   return (
-    <section aria-labelledby="docs-title" className="panel rounded-2xl p-5">
+    <section aria-labelledby="docs-title" className="panel rounded-2xl p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 id="docs-title" className="text-base font-medium">
           Documents

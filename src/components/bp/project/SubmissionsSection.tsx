@@ -69,7 +69,7 @@ function SubmissionCard({ s, project, state, isOwner }: { s: Submission; project
   const st = S_STATUS[s.status];
 
   return (
-    <article className="panel rounded-2xl p-5">
+    <article className="panel rounded-2xl p-4">
       <div className="flex flex-wrap items-start gap-3">
         <PersonAvatar profile={who} size={36} />
         <div className="min-w-0 flex-1">

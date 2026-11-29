@@ -40,7 +40,7 @@ export default function ForecastDetail() {
   const related = state.forecasts.filter((x) => x.projectId === project.id && x.id !== f.id).slice(0, 4);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <Link to="/questpulse" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> QuestPulse
@@ -51,7 +51,7 @@ export default function ForecastDetail() {
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <ForecastCard forecast={f} project={project} state={state} onPage />
 
         <aside className="grid grid-cols-2 gap-3 self-start lg:grid-cols-1" aria-label="Forecast stats">
@@ -67,7 +67,7 @@ export default function ForecastDetail() {
         </aside>
       </div>
 
-      <section className="panel rounded-2xl p-5" aria-labelledby="trend-title">
+      <section className="panel rounded-2xl p-4" aria-labelledby="trend-title">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="trend-title" className="text-base font-medium">
             Vote trend
@@ -77,7 +77,7 @@ export default function ForecastDetail() {
         {total === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">The trend appears after the first vote</p>
         ) : (
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]">
             <LinesChart dates={dates} series={series} label={`Cumulative votes per option for: ${f.question}`} />
             <ul className="space-y-3 self-center" aria-label="Current split">
               {sorted.map(({ o, i, n, pct }) => (

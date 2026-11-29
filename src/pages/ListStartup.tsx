@@ -47,7 +47,7 @@ export default function ListStartup() {
         <p className="mt-1 text-muted-foreground">You start with every share. Open an offering to sell some to investors; after that, shares trade on the order book</p>
       </div>
 
-      <fieldset className="panel space-y-4 rounded-2xl p-5">
+      <fieldset className="panel space-y-4 rounded-2xl p-4">
         <legend className="sr-only">Company</legend>
         <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
           <Row id="ls-name" label="Company name">
@@ -76,7 +76,7 @@ export default function ListStartup() {
         </Row>
       </fieldset>
 
-      <fieldset className="panel space-y-4 rounded-2xl p-5">
+      <fieldset className="panel space-y-4 rounded-2xl p-4">
         <legend className="sr-only">Shares and offering</legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Row id="ls-shares" label="Total shares">
