@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { LayoutDashboard, Compass, Radio, Plus, Bot, ScrollText, UserRound, KeyRound, FlaskConical, RotateCcw, Loader2, Sun, Moon, Info } from "lucide-react";
+import { LayoutDashboard, Compass, Radio, Plus, Bot, ScrollText, UserRound, KeyRound, FlaskConical, RotateCcw, Loader2, Sun, Moon, Info, CandlestickChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -18,6 +18,7 @@ const NAV: { to: string; label: string; short?: string; icon: typeof Compass; en
   { to: "/", label: "Home", icon: LayoutDashboard, end: true },
   { to: "/projects", label: "Discover", icon: Compass },
   { to: "/questpulse", label: "QuestPulse", short: "Pulse", icon: Radio },
+  { to: "/market", label: "Market", icon: CandlestickChart },
   { to: "/projects/new", label: "Publish", icon: Plus },
   { to: "/agents", label: "Agents", icon: Bot },
   { to: "/ledger", label: "Ledger", icon: ScrollText },

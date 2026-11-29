@@ -85,13 +85,17 @@ Render's free plan sleeps when idle, so the first request after a pause takes ab
 - **x402:** a V2 `exact` scheme on Solana devnet via the official SDKs. The catalog shows prices before payment. The paid endpoints are a project analysis report and marketplace research. The flow includes verification, settlement, receipts, at-most-once fulfillment, fail-closed behavior, failure and pending states, and an approval dialog with per-request and session limits.
 - **Agents:** **Project Scout** (skill/time/slot scoring with explanations), **Submission Review Assistant** (deliverable coverage rubric; owner decides), **Milestone Assistant** (measurable milestones plus forecast questions and criteria), and the **Paid Research Agent** (x402, user-approved limits, report of resources used). The first three are rule-based and labeled as such. An optional LLM narrative is added to paid analysis reports when `ANTHROPIC_API_KEY` is set server-side.
 - **Ledger:** on-chain tx log kept separate from x402 receipts.
-- **Design:** a light glassmorphism theme as the primary experience with a light-blue accent and no glows, plus a midnight-black dark theme with a toggle. The system theme is used by default, the choice persists, and it's applied before first paint so there's no flash. Design tokens for color, glass, borders, shadows, radius and motion live in `src/index.css` and `tailwind.config.js`. Motion is subtle (page transitions, card lift, dialogs, tabs, votes) and respects `prefers-reduced-motion`. In-app confirm and prompt dialogs replace the browser's own.
+- **Project documents:** every project needs at least one brief document (PDF, DOCX, Markdown, text or image, 10 MB each, up to 8). Files are checked by their leading bytes, stored in a private Supabase Storage bucket (local disk in development), private to the uploader until attached, and downloaded with `attachment` and `nosniff` headers.
+- **Project Review agent:** a rule-based readiness check of a brief, documents, deliverables, timeline, reward and team, with a score and the fixes to make first. Opened from any project page.
+- **Startup share market (`/market`, devnet test market):** startups list, sell shares through offerings and trade on an order book with live candlestick charts (M1–D1), depth and a trade tape, in an MT5-style terminal. Founders publish self-reported financial reports with bank statements, anchor each report's hash on Solana with a Memo transaction, pay dividends, and record treasury payments that every visitor's browser checks against Solana. Balances are test USDC and shares aren't securities. See [`docs/MARKET.md`](docs/MARKET.md).
+- **Design:** graphite light theme and midnight-black dark theme with one light-blue accent, solid panels with hairline borders, and blur only on the top bar and overlays. Radius is set by element size, Geist is self-hosted, and the theme is applied before first paint. Tokens live in `src/index.css` and `tailwind.config.js`. Motion is limited to a page entrance and responses to actions, and respects `prefers-reduced-motion`. In-app confirm and prompt dialogs replace the browser's own.
 - **Accessibility and responsiveness:** responsive layout (collapsing sidebar on desktop, bottom nav on mobile), skip link, visible focus, aria labels, and loading, empty and error states.
 - **Anchor program** (`contracts/`): `create_request`, `fund_request`, `submit_work`, `revise_submission`, `select_winner`, `claim_reward`, `cancel_request`. It uses a program-owned escrow PDA, verified funding, a review window before cancellation, and 7 events. It builds to SBF and is ready to deploy to Devnet.
 
 ## Testing
 
-`npm test` runs 48 tests:
+`npm test` runs 65 tests (5 more run once the program binary is built):
+- `tests/market.test.ts`: listing and offerings, price-time matching, holds and cancels, no self-trades, cash and share conservation, halts, dividends, report hashes, payment validation, faucet limits, demo bots trading demo startups only, compaction keeping candles identical, and the candles API.
 - `tests/domain.test.ts`: participation (duplicates, capacity, approvals, teams, invites, leaving), submissions, forecast create/vote/duplicate/lock/close/resolve, vote privacy, atomic failures, labeled seed, agents.
 - `tests/server.test.ts`: wallet sign-in (forged signature and nonce replay rejected), command auth and HTTP errors, API vote duplicate prevention, x402 not-configured → 503, duplicate payment → 409, malformed header → 400.
 - `tests/x402-flow.test.ts`: against a mock facilitator: 402 requirements (USDC devnet amount, payTo, network), verify → fulfill → settle → receipt, reuse rejected, settlement failure withholds content, 404 not charged.
@@ -111,13 +115,15 @@ Render's free plan sleeps when idle, so the first request after a pause takes ab
 | x402 facilitator supporting Solana devnet `exact` | Verify/settle payments | `X402_FACILITATOR_URL` (default x402.org) |
 | Devnet SOL + devnet USDC in test wallets | Fees, escrow, x402 payments | faucets |
 | Hosting for the API (Node 20+) | API mode | `npm run start:api`; set `CORS_ORIGINS` |
-| Supabase service-role key | Persistence (schema already applied to project *Build Proof*) | `SUPABASE_SERVICE_ROLE_KEY` on the API host (server only) |
+| Supabase service-role key | Persistence, sessions and document storage (schema and bucket already applied to project *Build Proof*) | `SUPABASE_SERVICE_ROLE_KEY` on the API host (server only) |
 | Optional: Anthropic API key | Narrative in paid reports | `ANTHROPIC_API_KEY` |
 
 ## Known limits
 
 - The program hasn't been deployed to Devnet from here, because this sandbox can't reach Devnet. It's verified by native tests, by tests against the compiled `.so`, and by the frontend-client test in LiteSVM.
-- API sessions are in memory, so users sign in again after an API restart.
+- Sign-in sessions persist in Supabase when the API runs with Supabase; with the file store they're in memory.
+- The startup market is a test market. Real share sales need licensing and investor checks before any of this handles real money.
+- The market keeps all data in the same JSON-row store as the rest of the app, which suits demo-scale volume. A production exchange would need a dedicated matching service and time-series storage.
 - Scout, Review and Milestone assistants are heuristics, not LLMs, and the UI says so.
 
 More detail: [docs/DATA_MODEL.md](docs/DATA_MODEL.md) · [docs/SOLANA_X402.md](docs/SOLANA_X402.md)

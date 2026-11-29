@@ -6,6 +6,7 @@ import { AuthService } from "./auth";
 import { MemoryBlobStore, contentMatchesType, type BlobStore } from "./blobs";
 import { createX402, newReceipt, paidCatalog, type X402Config } from "./x402";
 import { DOCUMENT_RULES, DomainError, documentMimeFor, isPublicCommandName, runCommand } from "../shared/domain";
+import { TIMEFRAMES, buildCandles, type Timeframe } from "../shared/market";
 import { buildPublicState } from "../shared/view";
 import { analyzeProject, marketResearch } from "../shared/agents";
 
@@ -119,6 +120,27 @@ export function createApp(opts: AppOptions) {
     }
   });
 
+  // ------------------------------------------------------------- market data
+  // Candles are built from executed trades (raw + compacted 5-minute bars). Public.
+  app.get("/api/market/:startupId/candles", async (req: Request<{ startupId: string }>, res: Response) => {
+    const tf = String(req.query.tf ?? "M15") as Timeframe;
+    if (!(tf in TIMEFRAMES)) {
+      res.status(400).json({ error: "INVALID_INPUT", message: `tf must be one of ${Object.keys(TIMEFRAMES).join(", ")}` });
+      return;
+    }
+    try {
+      const db = await store.read();
+      if (!db.startups?.some((s) => s.id === req.params.startupId)) {
+        res.status(404).json({ error: "NOT_FOUND", message: "Startup not found" });
+        return;
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ tf, candles: buildCandles(db, req.params.startupId, tf, 300) });
+    } catch (e) {
+      fail(res, e);
+    }
+  });
+
   // ------------------------------------------------------------- project documents
   // Upload: raw request body, file name in the X-File-Name header (URI-encoded). The file is
   // stored first, then registered; it stays private to the uploader until attached to a project.
@@ -166,7 +188,7 @@ export function createApp(opts: AppOptions) {
       const db = await store.read();
       const doc = db.documents?.find((d) => d.id === req.params.id);
       // Attached documents are part of a public brief; unattached uploads are private to the uploader.
-      if (!doc || (doc.projectId === null && doc.uploadedBy !== (await actorOf(req)))) {
+      if (!doc || (doc.projectId === null && !doc.reportId && doc.uploadedBy !== (await actorOf(req)))) {
         res.status(404).json({ error: "NOT_FOUND", message: "Document not found" });
         return;
       }
@@ -179,7 +201,7 @@ export function createApp(opts: AppOptions) {
       res.setHeader("Content-Disposition", `${req.query.inline === "1" && doc.mime.startsWith("image/") ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(doc.name)}`);
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
-      res.setHeader("Cache-Control", doc.projectId ? "public, max-age=300" : "private, no-store");
+      res.setHeader("Cache-Control", doc.projectId || doc.reportId ? "public, max-age=300" : "private, no-store");
       res.send(bytes);
     } catch (e) {
       fail(res, e);

@@ -31,24 +31,9 @@ import type {
   Team,
   Vote,
 } from "./types";
-
-export class DomainError extends Error {
-  constructor(
-    public code: string,
-    message: string,
-    public status = 400,
-  ) {
-    super(message);
-    this.name = "DomainError";
-  }
-}
-
-export interface Ctx {
-  db: Database;
-  actorId: ID | null;
-  now: Date;
-  newId: () => string;
-}
+import { MARKET_COMMANDS, MARKET_INTERNAL } from "./market";
+import { DomainError, asObject, str, strList, isHttpUrl, optUrl, date, bool, num, oneOf, USERNAME_RE, BASE58_SIG_RE, BASE58_ADDR_RE, requireActor, requireProfile, type Ctx, type Input } from "./core";
+export { DomainError, isHttpUrl, type Ctx } from "./core";
 
 export const DB_VERSION = 1;
 
@@ -67,6 +52,16 @@ export function emptyDatabase(): Database {
     txRecords: [],
     follows: [],
     documents: [],
+    startups: [],
+    offerings: [],
+    orders: [],
+    trades: [],
+    bars: [],
+    positions: [],
+    cash: [],
+    reports: [],
+    dividends: [],
+    payments: [],
   };
 }
 
@@ -101,7 +96,7 @@ export function documentMimeFor(name: string): string | null {
 }
 
 /** Commands only the server (or the demo adapter) may run, never via POST /api/commands. */
-export const INTERNAL_COMMANDS = new Set<string>(["registerDocument"]);
+export const INTERNAL_COMMANDS = new Set<string>(["registerDocument", ...MARKET_INTERNAL]);
 
 function registerDocument(ctx: Ctx, raw: unknown) {
   const owner = requireProfile(ctx);
@@ -111,7 +106,7 @@ function registerDocument(ctx: Ctx, raw: unknown) {
   if (!mime) throw new DomainError("INVALID_INPUT", "Upload a PDF, DOCX, Markdown, text or image file");
   const size = num(input, "size", { min: 1, max: DOCUMENT_RULES.maxBytes, int: true });
   const sha256 = str(input, "sha256", { min: 64, max: 64 });
-  if (ctx.db.documents.filter((d) => d.uploadedBy === owner.id && d.projectId === null).length >= 20) {
+  if (ctx.db.documents.filter((d) => d.uploadedBy === owner.id && d.projectId === null && !d.reportId).length >= 20) {
     throw new DomainError("RATE_LIMITED", "You have 20 uploads not attached to a project yet. Use or discard them first", 429);
   }
   const doc: ProjectDocument = {
@@ -137,7 +132,7 @@ function attachDocuments(ctx: Ctx, project: Project, actor: ID, raw: unknown, op
   const docs = ids.map((id) => {
     const d = ctx.db.documents.find((x) => x.id === id);
     if (!d || d.uploadedBy !== actor) throw new DomainError("NOT_FOUND", "Document not found; upload it again", 404);
-    if (d.projectId) throw new DomainError("INVALID_STATE", `${d.name} is already attached to a project`, 409);
+    if (d.projectId || d.reportId) throw new DomainError("INVALID_STATE", `${d.name} is already attached elsewhere`, 409);
     return d;
   });
   for (const d of docs) d.projectId = project.id;
@@ -169,105 +164,7 @@ function removeProjectDocument(ctx: Ctx, raw: unknown) {
   return { id: doc.id };
 }
 
-// ---------------------------------------------------------------- validation helpers
-
-type Input = Record<string, unknown>;
-
-function asObject(v: unknown): Input {
-  if (!v || typeof v !== "object" || Array.isArray(v)) throw new DomainError("INVALID_INPUT", "Expected an object");
-  return v as Input;
-}
-
-function str(input: Input, field: string, opts: { min?: number; max?: number; optional?: boolean } = {}): string {
-  const raw = input[field];
-  if (raw === undefined || raw === null || raw === "") {
-    if (opts.optional) return "";
-    throw new DomainError("INVALID_INPUT", `${field} is required`);
-  }
-  if (typeof raw !== "string") throw new DomainError("INVALID_INPUT", `${field} must be text`);
-  const v = raw.trim();
-  const min = opts.min ?? (opts.optional ? 0 : 1);
-  if (v.length < min) throw new DomainError("INVALID_INPUT", `${field} must be at least ${min} characters`);
-  if (opts.max && v.length > opts.max) throw new DomainError("INVALID_INPUT", `${field} must be at most ${opts.max} characters`);
-  return v;
-}
-
-function strList(input: Input, field: string, opts: { min?: number; max?: number; itemMax?: number } = {}): string[] {
-  const raw = input[field] ?? [];
-  if (!Array.isArray(raw)) throw new DomainError("INVALID_INPUT", `${field} must be a list`);
-  const items = raw
-    .map((x) => (typeof x === "string" ? x.trim() : ""))
-    .filter(Boolean)
-    .map((x) => x.slice(0, opts.itemMax ?? 200));
-  const unique = Array.from(new Set(items));
-  if (opts.min !== undefined && unique.length < opts.min) throw new DomainError("INVALID_INPUT", `${field} needs at least ${opts.min} item(s)`);
-  if (opts.max !== undefined && unique.length > opts.max) throw new DomainError("INVALID_INPUT", `${field} allows at most ${opts.max} items`);
-  return unique;
-}
-
-export function isHttpUrl(v: string): boolean {
-  try {
-    const u = new URL(v);
-    return u.protocol === "https:" || u.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
-
-function optUrl(input: Input, field: string): string | undefined {
-  const v = str(input, field, { optional: true, max: 500 });
-  if (!v) return undefined;
-  if (!isHttpUrl(v)) throw new DomainError("INVALID_INPUT", `${field} must be an http(s) URL`);
-  return v;
-}
-
-function date(input: Input, field: string, opts: { optional?: boolean } = {}): string | undefined {
-  const raw = input[field];
-  if (raw === undefined || raw === null || raw === "") {
-    if (opts.optional) return undefined;
-    throw new DomainError("INVALID_INPUT", `${field} is required`);
-  }
-  const d = new Date(String(raw));
-  if (Number.isNaN(d.getTime())) throw new DomainError("INVALID_INPUT", `${field} must be a valid date`);
-  return d.toISOString();
-}
-
-function bool(input: Input, field: string, fallback: boolean): boolean {
-  const v = input[field];
-  return typeof v === "boolean" ? v : fallback;
-}
-
-function num(input: Input, field: string, opts: { min: number; max: number; int?: boolean }): number {
-  const v = Number(input[field]);
-  if (!Number.isFinite(v)) throw new DomainError("INVALID_INPUT", `${field} must be a number`);
-  if (opts.int && !Number.isInteger(v)) throw new DomainError("INVALID_INPUT", `${field} must be a whole number`);
-  if (v < opts.min || v > opts.max) throw new DomainError("INVALID_INPUT", `${field} must be between ${opts.min} and ${opts.max}`);
-  return v;
-}
-
-function oneOf<T extends string>(input: Input, field: string, allowed: readonly T[], fallback?: T): T {
-  const v = input[field] ?? fallback;
-  if (typeof v !== "string" || !allowed.includes(v as T)) throw new DomainError("INVALID_INPUT", `${field} must be one of: ${allowed.join(", ")}`);
-  return v as T;
-}
-
-const USERNAME_RE = /^[a-z0-9_.-]{3,24}$/;
-const BASE58_SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
-const BASE58_ADDR_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
 // ---------------------------------------------------------------- lookup helpers
-
-function requireActor(ctx: Ctx): ID {
-  if (!ctx.actorId) throw new DomainError("UNAUTHENTICATED", "Connect your wallet and sign in first", 401);
-  return ctx.actorId;
-}
-
-function requireProfile(ctx: Ctx): Profile {
-  const id = requireActor(ctx);
-  const p = ctx.db.profiles.find((x) => x.id === id);
-  if (!p) throw new DomainError("PROFILE_REQUIRED", "Create your builder profile first", 403);
-  return p;
-}
 
 function getProject(ctx: Ctx, id: unknown): Project {
   const p = ctx.db.projects.find((x) => x.id === id);
@@ -1006,6 +903,7 @@ function postForecastUpdate(ctx: Ctx, raw: unknown) {
 // ---------------------------------------------------------------- registry
 
 export const COMMANDS = {
+  ...MARKET_COMMANDS,
   upsertProfile,
   registerDocument,
   createProject,

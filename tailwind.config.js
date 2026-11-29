@@ -24,6 +24,8 @@ export default {
         x402: "hsl(var(--x402))",
         ok: "hsl(var(--ok))",
         warn: "hsl(var(--warn))",
+        up: "hsl(var(--up))",
+        down: "hsl(var(--down))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

@@ -1,3 +1,5 @@
+import { buildMarketView } from "./market";
+import { normalizeDatabase } from "./domain";
 import type { Database, Forecast, ForecastTally, ID, PublicState, Vote } from "./types";
 import { effectiveForecastStatus } from "./domain";
 
@@ -61,7 +63,8 @@ export function buildPublicState(db: Database, actorId: ID | null, now: Date): P
     myReceipts: actorId ? db.receipts.filter((r) => r.userId === actorId || r.payer === actorId) : [],
     txRecords: db.txRecords,
     follows: db.follows,
-    documents: (db.documents ?? []).filter((d) => d.projectId !== null || d.uploadedBy === actorId).map(({ inline: _inline, ...d }) => d),
+    documents: (db.documents ?? []).filter((d) => d.projectId !== null || !!d.reportId || d.uploadedBy === actorId).map(({ inline: _inline, ...d }) => d),
+    market: buildMarketView(normalizeDatabase(db), actorId, now),
     serverTime: now.toISOString(),
   };
 }

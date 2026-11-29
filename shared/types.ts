@@ -98,6 +98,8 @@ export interface ProjectDocument {
   id: ID;
   /** null until attached to a project; unattached uploads are visible only to their uploader. */
   projectId: ID | null;
+  /** Set when attached to a startup's financial report (bank statements etc.). */
+  reportId?: ID | null;
   name: string;
   mime: string;
   size: number;
@@ -105,6 +107,174 @@ export interface ProjectDocument {
   uploadedBy: ID;
   uploadedAt: ISODate;
   inline?: string;
+  isDemo: boolean;
+}
+
+// ---------- Startup share market (devnet TEST market: test USDC, no real securities)
+//
+// Money is stored in integer cents of test USDC. Shares are whole numbers.
+// Trading, balances and dividends are off-chain bookkeeping. On-chain proof comes from the
+// company's treasury wallet (read live from Solana), payment records that carry a Solana
+// transaction signature (verified against the chain), and financial reports anchored on
+// Solana with a Memo transaction holding the report's SHA-256.
+
+export type StartupStatus = "listed" | "halted";
+
+export interface Startup {
+  id: ID;
+  ownerId: ID;
+  name: string;
+  ticker: string;
+  tagline: string;
+  description: string;
+  sector: string;
+  website?: string;
+  /** Company treasury on Solana devnet; balances and payments are checked against it. */
+  treasuryWallet?: string;
+  totalShares: number;
+  listingPriceCents: number;
+  status: StartupStatus;
+  createdAt: ISODate;
+  isDemo: boolean;
+  /** Demo market makers only: the price they quote around. */
+  botAnchorCents?: number;
+}
+
+export interface Offering {
+  id: ID;
+  startupId: ID;
+  sharesOffered: number;
+  sharesSold: number;
+  priceCents: number;
+  minShares: number;
+  closesAt: ISODate;
+  status: "open" | "closed" | "cancelled";
+  createdAt: ISODate;
+}
+
+export type OrderSide = "buy" | "sell";
+
+export interface Order {
+  id: ID;
+  startupId: ID;
+  profileId: ID;
+  side: OrderSide;
+  type: "limit" | "market";
+  priceCents: number | null;
+  quantity: number;
+  filled: number;
+  status: "open" | "filled" | "cancelled";
+  /** Sum of price × quantity over fills, for the average fill price. */
+  filledCents: number;
+  createdAt: ISODate;
+  updatedAt: ISODate;
+  bot: boolean;
+}
+
+export interface Trade {
+  id: ID;
+  startupId: ID;
+  priceCents: number;
+  quantity: number;
+  buyerId: ID;
+  sellerId: ID;
+  takerSide: OrderSide;
+  createdAt: ISODate;
+  /** At least one side was a demo market-making bot. */
+  bot: boolean;
+}
+
+/**
+ * 5-minute OHLCV bar compacted from executed trades (older trades are folded in to keep
+ * storage small). Never generated: every bar is the aggregate of real fills.
+ */
+export interface Bar {
+  /** `${startupId}:${bucketStartMs}` */
+  id: string;
+  startupId: ID;
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
+  trades: number;
+}
+
+export interface Candle {
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
+}
+
+export interface Position {
+  /** `${startupId}:${profileId}` */
+  id: string;
+  startupId: ID;
+  profileId: ID;
+  shares: number;
+  reservedShares: number;
+  costCents: number;
+}
+
+/** Test-USDC account. Company accounts use profileId `startup:<startupId>`. */
+export interface CashAccount {
+  id: string;
+  profileId: string;
+  balanceCents: number;
+  reservedCents: number;
+  faucetAt?: ISODate;
+}
+
+export interface FinancialReport {
+  id: ID;
+  startupId: ID;
+  period: string;
+  periodEnd: ISODate;
+  revenueCents: number;
+  expensesCents: number;
+  netProfitCents: number;
+  cashCents: number;
+  notes: string;
+  /** Bank statements and other evidence (uploaded documents). */
+  documentIds: ID[];
+  /** SHA-256 of the canonical report (see reportDigestInput), the value anchored on-chain. */
+  sha256: string;
+  anchor?: { signature: string; wallet: string; at: ISODate };
+  publishedAt: ISODate;
+  publishedBy: ID;
+  isDemo: boolean;
+}
+
+export interface Dividend {
+  id: ID;
+  startupId: ID;
+  perShareCents: number;
+  totalCents: number;
+  reportId?: ID;
+  note: string;
+  payouts: { profileId: ID; shares: number; amountCents: number }[];
+  paidAt: ISODate;
+  isDemo: boolean;
+}
+
+export interface CompanyPayment {
+  id: ID;
+  startupId: ID;
+  direction: "in" | "out";
+  category: "revenue" | "payroll" | "vendor" | "dividend" | "investment" | "tax" | "other";
+  amount: number;
+  asset: "SOL" | "USDC";
+  rail: "solana" | "x402";
+  /** Solana transaction signature; verified against the chain in the browser. */
+  signature: string;
+  counterparty?: string;
+  memo: string;
+  recordedAt: ISODate;
+  recordedBy: ID;
   isDemo: boolean;
 }
 
@@ -157,6 +327,11 @@ export type ActivityType =
   | "project_created"
   | "project_updated"
   | "document_added"
+  | "startup_listed"
+  | "offering_opened"
+  | "report_published"
+  | "dividend_paid"
+  | "payment_recorded"
   | "document_removed"
   | "member_joined"
   | "member_requested"
@@ -286,6 +461,48 @@ export interface Database {
   txRecords: OnchainTxRecord[];
   follows: Follow[];
   documents: ProjectDocument[];
+  startups: Startup[];
+  offerings: Offering[];
+  orders: Order[];
+  trades: Trade[];
+  bars: Bar[];
+  positions: Position[];
+  cash: CashAccount[];
+  reports: FinancialReport[];
+  dividends: Dividend[];
+  payments: CompanyPayment[];
+}
+
+export interface PublicTrade extends Omit<Trade, "buyerId" | "sellerId"> {
+  /** The requester's side of this trade, if any. */
+  mySide?: OrderSide;
+}
+
+export interface BookLevel {
+  priceCents: number;
+  quantity: number;
+  orders: number;
+}
+
+export interface MarketView {
+  startups: Startup[];
+  offerings: Offering[];
+  books: Record<ID, { bids: BookLevel[]; asks: BookLevel[] }>;
+  /** Most recent trades per startup (time and sales). Full history: candles endpoint. */
+  trades: PublicTrade[];
+  stats: Record<ID, { lastCents: number; open24hCents: number; high24hCents: number; low24hCents: number; volume24h: number; trades24h: number }>;
+  /** Shareholder register: public, as transparency to shareholders requires. */
+  holders: { startupId: ID; profileId: ID; shares: number }[];
+  /** Company test-USDC accounts (raised capital, dividends paid from here). */
+  companyCash: Record<ID, number>;
+  reports: FinancialReport[];
+  dividends: Dividend[];
+  payments: CompanyPayment[];
+  my: {
+    cash: CashAccount | null;
+    positions: Position[];
+    orders: Order[];
+  };
 }
 
 // ---------- Public view (what clients receive) ----------
@@ -313,5 +530,6 @@ export interface PublicState {
   txRecords: OnchainTxRecord[];
   follows: Follow[];
   documents: Omit<ProjectDocument, "inline">[];
+  market: MarketView;
   serverTime: ISODate;
 }

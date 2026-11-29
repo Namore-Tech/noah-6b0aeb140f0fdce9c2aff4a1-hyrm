@@ -1,4 +1,5 @@
-import type { ProjectDocument, PublicState } from "@shared/types";
+import type { Candle, ProjectDocument, PublicState } from "@shared/types";
+import { buildCandles, type Timeframe } from "@shared/market";
 import type { CommandName } from "@shared/domain";
 import { DOCUMENT_RULES, DomainError, documentMimeFor, normalizeDatabase, runCommand } from "@shared/domain";
 import { contentMatchesType } from "@shared/fileTypes";
@@ -25,6 +26,9 @@ export interface DataAdapter {
   uploadDocument(file: File, actorId: string | null): Promise<ProjectDocument>;
   /** Fetches a document's bytes (with the session, so private uploads work too). */
   fetchDocument(doc: Pick<ProjectDocument, "id" | "name" | "mime">, actorId: string | null): Promise<Blob>;
+  marketCandles(startupId: string, tf: Timeframe): Promise<Candle[]>;
+  /** Demo mode only: advance the labeled demo bots one tick (the server runs its own loop). */
+  tickMarket?(): void;
 }
 
 /** Same checks the server runs, so obviously wrong files fail before they're uploaded. */
@@ -133,6 +137,14 @@ export class ApiAdapter implements DataAdapter {
     return r.blob();
   }
 
+  async marketCandles(startupId: string, tf: Timeframe): Promise<Candle[]> {
+    const r = await fetch(`${API_URL}/api/market/${encodeURIComponent(startupId)}/candles?tf=${tf}`).catch(() => null);
+    if (!r) throw new AdapterError("NETWORK", "Cannot reach the BuildProof API");
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new AdapterError(body.error ?? "ERROR", body.message ?? `Request failed (${r.status})`, r.status);
+    return body.candles as Candle[];
+  }
+
   clearSession(wallet: string) {
     try {
       localStorage.removeItem(TOKEN_KEY(wallet));
@@ -218,6 +230,14 @@ export class DemoAdapter implements DataAdapter {
     const bytes = await demoBlobs.get(doc.id);
     if (!bytes) throw new AdapterError("NOT_FOUND", `${doc.name} isn't stored in this browser. Demo files stay on the device that uploaded them`, 404);
     return new Blob([bytes as BlobPart], { type: doc.mime });
+  }
+
+  async marketCandles(startupId: string, tf: Timeframe): Promise<Candle[]> {
+    return buildCandles(this.load(), startupId, tf, 300);
+  }
+
+  tickMarket() {
+    void this.command("marketBotTick", {}, null).catch(() => undefined);
   }
 
   reset() {

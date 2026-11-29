@@ -82,7 +82,7 @@ export class FileStore extends SerializedStore {
 // ------------------------------------------------------------------ Supabase
 
 export type CollectionName = Exclude<keyof Database, "version">;
-export const COLLECTIONS: CollectionName[] = ["profiles", "projects", "teams", "memberships", "submissions", "activities", "forecasts", "votes", "receipts", "txRecords", "follows", "documents"];
+export const COLLECTIONS: CollectionName[] = ["profiles", "projects", "teams", "memberships", "submissions", "activities", "forecasts", "votes", "receipts", "txRecords", "follows", "documents", "startups", "offerings", "orders", "trades", "bars", "positions", "cash", "reports", "dividends", "payments"];
 
 export interface RecordRow {
   collection: CollectionName;

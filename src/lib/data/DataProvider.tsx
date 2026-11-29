@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import bs58 from "bs58";
-import type { Profile, ProjectDocument, PublicState } from "@shared/types";
+import type { Candle, Profile, ProjectDocument, PublicState } from "@shared/types";
+import type { Timeframe } from "@shared/market";
 import type { CommandName } from "@shared/domain";
 import { ApiAdapter, DemoAdapter, AdapterError, type DataAdapter } from "./adapters";
 import { DATA_MODE } from "@/lib/config";
@@ -27,6 +28,9 @@ interface DataContextValue {
   /** Uploads one file (not yet attached to a project). Shows its own error toast; returns null on failure. */
   uploadDocument: (file: File) => Promise<ProjectDocument | null>;
   downloadDocument: (doc: Pick<ProjectDocument, "id" | "name" | "mime">) => Promise<void>;
+  marketCandles: (startupId: string, tf: Timeframe) => Promise<Candle[]>;
+  /** Market pages call this on an interval: advances demo bots (demo mode) and reloads state. */
+  pulseMarket: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -173,6 +177,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const marketCandles = useCallback((startupId: string, tf: Timeframe) => adapter.marketCandles(startupId, tf), []);
+  const pulseMarket = useCallback(async () => {
+    adapter.tickMarket?.();
+    await refresh();
+  }, [refresh]);
+
   const session: SessionStatus = !wallet && !(adapter.mode === "demo" && demoPersona) ? "no_wallet" : signingIn ? "signing_in" : actorId ? "signed_in" : "needs_signin";
   const me = useMemo(() => state?.profiles.find((p) => p.id === actorId) ?? null, [state, actorId]);
 
@@ -193,6 +203,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     authToken: adapter.authToken(actorId),
     uploadDocument,
     downloadDocument,
+    marketCandles,
+    pulseMarket,
   };
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

@@ -6,6 +6,7 @@
 import type { Database } from "./types";
 import { emptyDatabase, runCommand, type CommandName, type Ctx } from "./domain";
 import { sha256Hex } from "./sha256";
+import { BOT_IDS, allocateBotInventory, marketBotTickInternal, rng } from "./market";
 
 const DAY = 86_400_000;
 
@@ -203,6 +204,94 @@ export function createDemoDatabase(now = new Date(), newId: () => string = () =>
   run("demo:omar", "follow", { projectId: p3 });
   run("demo:omar", "follow", { projectId: p1 });
 
+  seedMarket();
+
   db.activities.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return db;
+
+  // ---- Startup share market: devnet TEST market, demo startups only.
+  function seedMarket() {
+    const mrun = (actor: string, name: CommandName, input: unknown, whenMs: number): any => {
+      const out = runCommand(name, { db, actorId: actor, now: new Date(whenMs), newId }, input);
+      db = out.db;
+      return out.result;
+    };
+    const t0 = now.getTime() - 3 * DAY;
+    const bots = [
+      { id: BOT_IDS[0], username: "demo.bot-maker", displayName: "Market maker bot (demo)" },
+      { id: BOT_IDS[1], username: "demo.bot-flow-1", displayName: "Order flow bot 1 (demo)" },
+      { id: BOT_IDS[2], username: "demo.bot-flow-2", displayName: "Order flow bot 2 (demo)" },
+    ];
+    for (const b of bots) mrun(b.id, "upsertProfile", { ...b, bio: "Demo bot that trades demo startups so the test market has prices to show. Not a person.", skills: ["Market making"] }, t0);
+
+    const DEMO_TREASURY = "DemoTreasury1111111111111111111111111111111";
+    const startups = [
+      { owner: "demo:amara", name: "Solvent Labs", ticker: "SLVT", sector: "Fintech", listingPriceCents: 240, totalShares: 1_000_000, tagline: "Treasury reporting for DAOs and crypto-native companies", description: "Solvent Labs turns wallet activity into monthly treasury reports: runway, spend by category and counterparty, with every line linked to its Solana transaction. Demo company created for the test market." },
+      { owner: "demo:kenji", name: "Anvil Security", ticker: "ANVL", sector: "Security", listingPriceCents: 875, totalShares: 400_000, tagline: "Continuous audits for Anchor programs, priced per deploy", description: "Anvil runs static analysis and property tests on every program deploy and publishes a signed report. Revenue comes from per-deploy fees paid over x402. Demo company created for the test market." },
+      { owner: "demo:lucia", name: "Harbor Pay", ticker: "HRBR", sector: "Payments", listingPriceCents: 115, totalShares: 2_000_000, tagline: "Stablecoin payroll for remote teams, settled on Solana", description: "Harbor Pay runs payroll in USDC with local-currency payslips. Each salary payment is a Solana transfer the employee can verify. Demo company created for the test market." },
+    ];
+    const ids: string[] = [];
+    for (const [i, st] of startups.entries()) {
+      const { id } = mrun(st.owner, "listStartup", { ...st, treasuryWallet: DEMO_TREASURY }, t0 + i * 60_000);
+      ids.push(id);
+      allocateBotInventory(db, id, Math.round(st.totalShares * 0.04));
+      mrun(st.owner, "openOffering", { startupId: id, sharesOffered: Math.round(st.totalShares * 0.15), priceCents: st.listingPriceCents, minShares: 10, closesAt: new Date(now.getTime() + 21 * DAY).toISOString() }, t0 + i * 60_000 + 1000);
+    }
+    const investors = ["demo:tunde", "demo:mei", "demo:omar"];
+    for (const [k, inv] of investors.entries()) {
+      mrun(inv, "claimTestFunds", {}, t0 + 3_600_000);
+      for (const [i, id] of ids.entries()) {
+        const offering = db.offerings.find((o) => o.startupId === id && o.status === "open")!;
+        const budget = [2500_00, 1500_00, 900_00][k] / (i + 1);
+        mrun(inv, "buyOffering", { offeringId: offering.id, shares: Math.max(offering.minShares, Math.floor(budget / offering.priceCents)) }, t0 + 3_600_000 + (k * 3 + i) * 600_000);
+      }
+    }
+
+    // Two days of history from the demo bots actually trading (5-minute ticks).
+    const rand = rng(424242);
+    for (let t = now.getTime() - 2 * DAY; t <= now.getTime(); t += 5 * 60_000) marketBotTickInternal(db, new Date(t), newId, rand);
+
+    // Self-reported financials with an attached statement, a dividend, and payment records.
+    const statement = (ticker: string, period: string, revenue: number, expenses: number, cash: number) => {
+      const text = [
+        `# ${ticker} bank statement summary, ${period}`,
+        "",
+        "| | USD |",
+        "|---|---:|",
+        `| Money in | ${(revenue / 100).toFixed(2)} |`,
+        `| Money out | ${(expenses / 100).toFixed(2)} |`,
+        `| Closing balance | ${(cash / 100).toFixed(2)} |`,
+        "",
+        "_Demo content: generated for a demo company. Not a real bank statement._",
+        "",
+      ].join("\n");
+      return { text, name: `${ticker.toLowerCase()}-${period.toLowerCase()}-bank-statement.md` };
+    };
+    const reports: [number, string, string, string, number, number, number][] = [
+      [0, "demo:amara", "2026-Q2", "2026-06-30", 41_200_00, 36_900_00, 88_400_00],
+      [0, "demo:amara", "2026-Q3", "2026-09-30", 58_700_00, 44_100_00, 103_000_00],
+      [1, "demo:kenji", "2026-Q3", "2026-09-30", 23_900_00, 27_300_00, 61_500_00],
+      [2, "demo:lucia", "2026-Q3", "2026-09-30", 112_400_00, 104_900_00, 140_200_00],
+    ];
+    let reportForDividend = "";
+    for (const [i, owner, period, end, rev, exp, cash] of reports) {
+      const st = statement(startups[i].ticker, period, rev, exp, cash);
+      const doc = mrun(owner, "registerDocument", { name: st.name, size: new TextEncoder().encode(st.text).length, sha256: sha256Hex(st.text) }, now.getTime() - DAY);
+      db.documents.find((d) => d.id === doc.id)!.inline = st.text;
+      const r = mrun(owner, "publishReport", { startupId: ids[i], period, periodEnd: end, revenueCents: rev, expensesCents: exp, cashCents: cash, notes: "Demo report. Figures are invented for the test market.", documentIds: [doc.id] }, now.getTime() - DAY + 60_000);
+      if (i === 0 && period === "2026-Q3") reportForDividend = r.id;
+    }
+    mrun("demo:amara", "declareDividend", { startupId: ids[0], perShareCents: 2, reportId: reportForDividend, note: "Q3 profit share" }, now.getTime() - 20 * 3_600_000);
+
+    const demoSig = (n: number) => ("Demo" + sha256Hex(`sig${n}`).replace(/[0OIl]/g, "x") + sha256Hex(`sig2${n}`).replace(/[0OIl]/g, "x")).slice(0, 88);
+    const pays: [number, string, "in" | "out", string, number, "SOL" | "USDC", "solana" | "x402", string][] = [
+      [0, "demo:amara", "in", "revenue", 1200, "USDC", "x402", "Report subscriptions, October"],
+      [0, "demo:amara", "out", "payroll", 8400, "USDC", "solana", "October salaries"],
+      [1, "demo:kenji", "in", "revenue", 310, "USDC", "x402", "Per-deploy audit fees"],
+      [2, "demo:lucia", "out", "vendor", 2.5, "SOL", "solana", "RPC provider"],
+    ];
+    pays.forEach(([i, owner, direction, category, amount, asset, rail, memo], n) =>
+      mrun(owner, "recordPayment", { startupId: ids[i], direction, category, amount, asset, rail, memo, signature: demoSig(n) }, now.getTime() - (10 - n) * 3_600_000),
+    );
+  }
 }

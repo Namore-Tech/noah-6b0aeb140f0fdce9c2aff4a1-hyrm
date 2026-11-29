@@ -44,6 +44,8 @@ Semantic provenance colors stay consistent across themes:
     --x402: 232 58% 56%;
     --ok: 152 58% 36%;
     --warn: 34 90% 36%;                 /* status only: needs attention */
+    --up: 162 82% 30%;                  /* market: price up (hollow candles) */
+    --down: 4 72% 50%;                  /* market: price down (filled candles) */
 
     /* chart categorical slots (validated: lightness band, chroma, CVD ΔE ≥ 8, contrast vs surface) */
     --opt-1: 204 74% 47%;
@@ -116,6 +118,8 @@ Semantic provenance colors stay consistent across themes:
     --x402: 230 90% 78%;
     --ok: 152 50% 58%;
     --warn: 38 82% 60%;
+    --up: 160 60% 48%;
+    --down: 3 78% 63%;
 
     --opt-1: 203 79% 58%;
     --opt-2: 19 72% 54%;

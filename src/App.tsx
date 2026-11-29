@@ -20,6 +20,9 @@ import Agents from './pages/Agents';
 import Ledger from './pages/Ledger';
 import QuestPulsePage from './pages/QuestPulse';
 import ForecastDetail from './pages/ForecastDetail';
+import Market from './pages/Market';
+import StartupDetail from './pages/StartupDetail';
+import ListStartup from './pages/ListStartup';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
 
@@ -47,6 +50,9 @@ const App = () => {
                                     <Route path="/profiles/:id" element={<ProfilePage />} />
                                     <Route path="/questpulse" element={<QuestPulsePage />} />
                                     <Route path="/questpulse/:id" element={<ForecastDetail />} />
+                                    <Route path="/market" element={<Market />} />
+                                    <Route path="/market/list" element={<ListStartup />} />
+                                    <Route path="/market/:ticker" element={<StartupDetail />} />
                                     <Route path="/agents" element={<Agents />} />
                                     <Route path="/ledger" element={<Ledger />} />
                                     <Route path="*" element={<NotFound />} />
