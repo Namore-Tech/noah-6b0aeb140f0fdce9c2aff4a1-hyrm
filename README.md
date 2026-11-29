@@ -110,7 +110,7 @@ Render's free plan sleeps when idle, so the first request after a pause takes ab
 
 | What | Why | Where |
 |---|---|---|
-| Your program keypair + a Devnet deploy (~2.4 SOL) | On-chain escrow | [`contracts/README.md`](contracts/README.md#deploy-to-devnet), then set `VITE_BUILDPROOF_PROGRAM_ID` |
+| Nothing for escrow: deployed at `F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4` | On-chain escrow | Only set `VITE_BUILDPROOF_PROGRAM_ID` if you deploy your own build ([`contracts/README.md`](contracts/README.md#deploy-to-devnet)) |
 | x402 recipient address (with devnet USDC ATA) | Enable paid resources | `X402_PAY_TO` |
 | x402 facilitator supporting Solana devnet `exact` | Verify/settle payments | `X402_FACILITATOR_URL` (default x402.org) |
 | Devnet SOL + devnet USDC in test wallets | Fees, escrow, x402 payments | faucets |
@@ -120,7 +120,7 @@ Render's free plan sleeps when idle, so the first request after a pause takes ab
 
 ## Known limits
 
-- The program hasn't been deployed to Devnet from here, because this sandbox can't reach Devnet. It's verified by native tests, by tests against the compiled `.so`, and by the frontend-client test in LiteSVM.
+- The escrow program is deployed on Devnet at `F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4` (upgrade authority `142EXUodm49DUVQ4EXqdPiMUPaMXhuKE5LJZysMRvfj8`, deployed in slot 527459876). It's also covered by native tests, tests against the compiled `.so`, and the frontend-client test in LiteSVM.
 - Sign-in sessions persist in Supabase when the API runs with Supabase; with the file store they're in memory.
 - The startup market is a test market. Real share sales need licensing and investor checks before any of this handles real money.
 - The market keeps all data in the same JSON-row store as the rest of the app, which suits demo-scale volume. A production exchange would need a dedicated matching service and time-series storage.

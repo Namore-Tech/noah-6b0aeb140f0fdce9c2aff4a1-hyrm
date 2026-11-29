@@ -82,7 +82,7 @@ cp target/idl/buildproof.json ../src/lib/solana/idl/buildproof.json
 
 ## Deploy to Devnet
 
-**Program address: `F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4`.** It's set in `lib.rs`,
+**Deployed on Devnet at `F5qCCSXiZTGX8yaWsrZNbpSudVguS86skQBS4QHg3Qd4`** (upgrade authority `142EXUodm49DUVQ4EXqdPiMUPaMXhuKE5LJZysMRvfj8`, slot 527459876). It's set in `lib.rs`,
 `Anchor.toml`, the frontend IDL and `src/lib/config.ts` (the app's default). Deploying at that
 address needs its keypair, `buildproof-keypair.json`, which is kept out of git and was handed
 to the repo owner separately. Put it at `contracts/target/deploy/buildproof-keypair.json`.
