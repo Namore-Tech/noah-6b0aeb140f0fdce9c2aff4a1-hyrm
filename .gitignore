@@ -24,3 +24,12 @@ cache
 .DS_Store
 
 
+
+# BuildProof
+.env
+.env.local
+data/*.json
+*.tmp
+contracts/target/
+contracts/tests-native/target/
+contracts/**/*-keypair.json

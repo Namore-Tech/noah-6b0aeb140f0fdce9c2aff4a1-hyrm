@@ -12,7 +12,20 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['"Geist Variable"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ['"Geist Variable"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ['"Geist Mono Variable"', "ui-monospace", "monospace"],
+      },
       colors: {
+        brand: { DEFAULT: "hsl(var(--brand))", soft: "hsl(var(--brand-soft))" },
+        chain: "hsl(var(--chain))",
+        pulse: "hsl(var(--pulse))",
+        x402: "hsl(var(--x402))",
+        ok: "hsl(var(--ok))",
+        warn: "hsl(var(--warn))",
+        up: "hsl(var(--up))",
+        down: "hsl(var(--down))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -58,10 +71,19 @@ export default {
         },
       },
       borderRadius: {
+        xl: "var(--radius)",
+        "2xl": "var(--radius-lg)",
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius-sm)",
+        sm: "2px",
       },
+      boxShadow: {
+        sm: "var(--shadow-sm)",
+        md: "var(--shadow-md)",
+        lg: "var(--shadow-lg)",
+      },
+      transitionTimingFunction: { smooth: "var(--ease)" },
+      transitionDuration: { fast: "160ms", base: "220ms", slow: "280ms" },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

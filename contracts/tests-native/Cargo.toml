@@ -1,0 +1,18 @@
+# Native (host) integration tests for the BuildProof program, run with solana-program-test.
+# Separate workspace + lockfile: keeps test-only crates out of the SBF build graph.
+[package]
+name = "buildproof-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+
+[dev-dependencies]
+buildproof = { path = "../programs/buildproof" }
+anchor-lang = "=0.31.1"
+solana-program-test = "~2.3"
+solana-sdk = "~2.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
