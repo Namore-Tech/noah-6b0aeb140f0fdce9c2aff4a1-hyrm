@@ -66,7 +66,7 @@ export default function QuestPulsePage() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-3xl font-semibold tracking-tight">
+          <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pulse/15 text-pulse">
               <Radio className="h-5 w-5" aria-hidden />
             </span>
@@ -94,9 +94,9 @@ export default function QuestPulsePage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="glass rounded-2xl p-5" aria-labelledby="daily-title">
+        <section className="panel rounded-2xl p-5" aria-labelledby="daily-title">
           <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 id="daily-title" className="text-base font-semibold">
+            <h2 id="daily-title" className="text-base font-medium">
               Votes per day
             </h2>
             <span className="text-xs text-muted-foreground">Last 14 days, all projects</span>
@@ -104,15 +104,15 @@ export default function QuestPulsePage() {
           <DailyBars data={daily} label="Votes per day" />
         </section>
 
-        <section className="glass rounded-2xl p-5" aria-labelledby="proj-title">
+        <section className="panel rounded-2xl p-5" aria-labelledby="proj-title">
           <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 id="proj-title" className="text-base font-semibold">
+            <h2 id="proj-title" className="text-base font-medium">
               Sentiment by project
             </h2>
             <span className="text-xs text-muted-foreground">Avg. “Yes” on open forecasts</span>
           </div>
           {byProject.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No forecasts yet.</p>
+            <p className="text-sm text-muted-foreground">No forecasts yet</p>
           ) : (
             <ul className="space-y-3.5">
               {byProject.slice(0, 6).map((p) => (
@@ -138,10 +138,10 @@ export default function QuestPulsePage() {
 
       <section aria-labelledby="list-title" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="list-title" className="text-lg font-semibold">
+          <h2 id="list-title" className="text-lg font-medium">
             Forecasts
           </h2>
-          <div role="tablist" aria-label="Filter by status" className="glass flex max-w-full overflow-x-auto whitespace-nowrap rounded-full p-1">
+          <div role="tablist" aria-label="Filter by status" className="flex h-9 max-w-full overflow-x-auto whitespace-nowrap rounded-lg bg-foreground/[0.05] p-0.5">
             {FILTERS.map((f) => {
               const n = f.id === "all" ? stats.total : stats[f.id as "open" | "closed" | "resolved"];
               return (
@@ -150,7 +150,7 @@ export default function QuestPulsePage() {
                   role="tab"
                   aria-selected={status === f.id}
                   onClick={() => setParams((p) => { const n = new URLSearchParams(p); if (f.id === "open") n.delete("status"); else n.set("status", f.id); return n; }, { replace: true })}
-                  className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors duration-base", status === f.id ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                  className={cn("shrink-0 rounded-md px-3 text-sm transition-colors duration-fast", status === f.id ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
                 >
                   {f.label} <span className="tabular-nums text-muted-foreground">{n}</span>
                 </button>
@@ -197,7 +197,7 @@ export default function QuestPulsePage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Which project?</DialogTitle>
-            <DialogDescription>Forecasts belong to a project you own or moderate.</DialogDescription>
+            <DialogDescription>Forecasts belong to a project you own or moderate</DialogDescription>
           </DialogHeader>
           <ul className="space-y-1.5">
             {moderated.map((p) => (
@@ -223,11 +223,11 @@ export default function QuestPulsePage() {
 
 function Kpi({ icon: Icon, label, value, sub }: { icon: typeof Target; label: string; value: React.ReactNode; sub: string }) {
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
       </div>
-      <div className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{value}</div>
+      <div className="mt-1.5 text-2xl font-medium tabular-nums tracking-tight">{value}</div>
       <div className="mt-0.5 truncate text-xs text-muted-foreground">{sub}</div>
     </div>
   );

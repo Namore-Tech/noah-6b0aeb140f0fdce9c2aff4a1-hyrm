@@ -13,9 +13,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Geist"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ['"Geist"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        mono: ['"Geist Mono"', "ui-monospace", "monospace"],
+        sans: ['"Geist Variable"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ['"Geist Variable"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        mono: ['"Geist Mono Variable"', "ui-monospace", "monospace"],
       },
       colors: {
         brand: { DEFAULT: "hsl(var(--brand))", soft: "hsl(var(--brand-soft))" },

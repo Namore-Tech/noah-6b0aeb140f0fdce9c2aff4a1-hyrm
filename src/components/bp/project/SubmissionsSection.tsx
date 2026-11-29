@@ -33,10 +33,10 @@ export function SubmissionsSection({ project, state }: { project: Project; state
     <section aria-labelledby="subs-title" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="subs-title" className="text-lg font-semibold">
+          <h2 id="subs-title" className="text-lg font-medium">
             Submissions
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Proof of work against the deliverables.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Proof of work against the deliverables</p>
         </div>
         {canSubmit && (
           <Button onClick={() => setOpen(true)} className="gap-1.5">
@@ -69,12 +69,12 @@ function SubmissionCard({ s, project, state, isOwner }: { s: Submission; project
   const st = S_STATUS[s.status];
 
   return (
-    <article className="glass rounded-2xl p-5">
+    <article className="panel rounded-2xl p-5">
       <div className="flex flex-wrap items-start gap-3">
         <PersonAvatar profile={who} size={36} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-semibold">{s.title}</h3>
+            <h3 className="text-base font-medium">{s.title}</h3>
             <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", st.cls)}>
               {s.status === "winner" && <Trophy className="mr-1 inline h-3 w-3" />}
               {st.label}
@@ -149,7 +149,7 @@ function RubricView({ rubric }: { rubric: ReviewRubric }) {
     <div className="rounded-lg border bg-secondary/40 p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-medium">{rubric.summary}</p>
-        <span className="text-base font-semibold">{rubric.coverageScore}% coverage</span>
+        <span className="text-base font-medium">{rubric.coverageScore}% coverage</span>
       </div>
       <ul className="mt-3 space-y-2">
         {rubric.items.map((i) => (
@@ -223,12 +223,12 @@ function SubmitDialog({ open, onOpenChange, project }: { open: boolean; onOpenCh
           </fieldset>
           <div className="space-y-1.5">
             <Label htmlFor="sub-d">What you built</Label>
-            <Textarea id="sub-d" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} required minLength={20} placeholder="Describe how each deliverable is met and how to verify it." />
+            <Textarea id="sub-d" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} required minLength={20} placeholder="Describe how each deliverable is met and how to verify it" />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sub-l">Links</Label>
             <Textarea id="sub-l" rows={2} value={links} onChange={(e) => setLinks(e.target.value)} placeholder="https://github.com/… https://demo…" required />
-            <p className="text-xs text-muted-foreground">One or more http(s) links, separated by spaces or new lines.</p>
+            <p className="text-xs text-muted-foreground">One or more http(s) links, separated by spaces or new lines</p>
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>

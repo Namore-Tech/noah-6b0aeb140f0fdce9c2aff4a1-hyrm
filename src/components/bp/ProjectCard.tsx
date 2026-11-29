@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarClock, Coins, Radio } from "lucide-react";
+import { CalendarClock, Coins, Radio } from "lucide-react";
 import type { Project, PublicState } from "@shared/types";
-import { AvatarStack, ProjectGlyph, ProvenanceBadge, StatusPill } from "./primitives";
+import { AvatarStack, StatusPill } from "./primitives";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { activeMembersOf, daysLeft, forecastSummary, profileById, progressOf } from "@/lib/selectors";
 import { cn } from "@/lib/utils";
@@ -13,65 +13,68 @@ export function ProjectCard({ project: p, state }: { project: Project; state: Pu
   const d = daysLeft(p.deadline);
   const ended = d < 0 || p.status === "completed" || p.status === "cancelled";
 
+  const done = p.milestones.filter((m) => m.status === "done").length;
+
   return (
-    <article className="glass lift group relative flex h-full flex-col rounded-2xl p-5">
-      <div className="flex items-start justify-between gap-3">
-        <ProjectGlyph category={p.category} title={p.title} />
-        <div className="flex items-center gap-1.5">
-          {p.isDemo && <ProvenanceBadge kind="demo" iconOnly />}
-          <StatusPill status={p.status} />
-        </div>
+    <article className="panel lift group relative flex h-full flex-col rounded-2xl p-5">
+      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span className="truncate">
+          {p.category}
+          {p.isDemo && <span title="Demo content. Not real people or projects."> · Demo</span>}
+        </span>
+        <StatusPill status={p.status} />
       </div>
-      <span className="mt-4 text-xs text-muted-foreground">{p.category}</span>
-      <h3 className="mt-0.5 line-clamp-1 text-[15px] font-semibold leading-snug">
+      <h3 className="mt-3 line-clamp-1 text-base font-medium leading-snug">
         <Link to={`/projects/${p.id}`} className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
           {p.title}
         </Link>
       </h3>
-      <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{p.summary}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.summary}</p>
 
-      <div className="mt-5">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Progress</span>
-          <span className="font-medium tabular-nums">{progress}%</span>
+      {p.milestones.length > 0 && (
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center justify-between text-xs text-muted-foreground">
+            <span>Milestones</span>
+            <span className="font-mono tabular-nums">
+              {done}/{p.milestones.length}
+            </span>
+          </div>
+          <div className="lane-track" role="progressbar" aria-label="Milestones done" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+            {progress > 0 && <div className="h-full rounded-full bg-foreground/80" style={{ width: `${progress}%` }} />}
+          </div>
         </div>
-        <div className="lane-track">
-          <div className="h-full rounded-full bg-foreground transition-[width] duration-700 ease-smooth" style={{ width: `${Math.max(2, progress)}%` }} />
-        </div>
-      </div>
+      )}
 
-      <div className="mt-auto flex items-center gap-3 whitespace-nowrap pt-5 text-xs">
+      <div className="mt-auto flex items-center gap-4 whitespace-nowrap pt-5 text-xs text-muted-foreground">
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="relative z-10 inline-flex items-center gap-1.5 font-medium">
-              <Coins className="h-3.5 w-3.5 text-brand" aria-hidden />
-              {p.plannedRewardSol} SOL
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Coins className="h-3.5 w-3.5" aria-hidden />
+              <span className="font-mono tabular-nums text-foreground">{p.plannedRewardSol} SOL</span>
+              {p.onchain ? "escrow" : "planned"}
             </span>
           </TooltipTrigger>
-          <TooltipContent>{p.onchain ? "Planned reward · escrow account linked" : "Planned reward · not yet escrowed"}</TooltipContent>
+          <TooltipContent>{p.onchain ? "Reward linked to an on-chain escrow account" : "Planned reward, not escrowed yet"}</TooltipContent>
         </Tooltip>
-        <span className={cn("inline-flex items-center gap-1.5", d <= 3 && !ended ? "text-destructive" : "text-muted-foreground")}>
+        <span className={cn("inline-flex items-center gap-1.5", d <= 3 && !ended && "text-destructive")}>
           <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-          {ended ? "Ended" : d === 0 ? "Today" : `${d}d left`}
+          {ended ? "Ended" : d === 0 ? "Due today" : `${d}d left`}
         </span>
         {fs.headline && fs.headline.votes > 0 && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <span className="relative z-10 inline-flex items-center gap-1 text-pulse">
+              <span className="relative z-10 inline-flex items-center gap-1.5">
                 <Radio className="h-3.5 w-3.5" aria-hidden />
-                {fs.headline.pct}%
+                <span className="tabular-nums">{fs.headline.pct}%</span>
               </span>
             </TooltipTrigger>
             <TooltipContent className="max-w-[240px]">
-              QuestPulse: {fs.headline.pct}% {fs.headline.leading} · {fs.headline.question}
+              QuestPulse: {fs.headline.pct}% {fs.headline.leading} on “{fs.headline.question}”
             </TooltipContent>
           </Tooltip>
         )}
-        <span className="ml-auto flex items-center gap-2">
-          <span className="relative z-10"><AvatarStack profiles={members.map((m) => profileById(state, m.profileId))} size={24} max={3} /></span>
-          <span className="pointer-events-none inline-flex h-7 w-7 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground transition-colors duration-fast group-hover:bg-foreground group-hover:text-background" aria-hidden>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </span>
+        <span className="relative z-10 ml-auto">
+          <AvatarStack profiles={members.map((m) => profileById(state, m.profileId))} size={24} max={3} />
         </span>
       </div>
     </article>

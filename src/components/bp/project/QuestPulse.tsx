@@ -43,7 +43,7 @@ export function QuestPulseSection({ project, state }: { project: Project; state:
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-pulse/10 text-pulse">
             <Radio className="h-4 w-4" aria-hidden />
           </span>
-          <h2 id="qp-title" className="text-lg font-semibold">
+          <h2 id="qp-title" className="text-lg font-medium">
             QuestPulse
           </h2>
           <InfoTip>Community forecasts on this project. Free, off-chain votes with no wallet transaction. Results are opinion, not verified truth. A named resolver settles each forecast against its written criteria.</InfoTip>
@@ -86,7 +86,7 @@ export function StatusChip({ f }: { f: Forecast }) {
   } as const;
   const s = map[f.status];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium", s.cls)} title={f.status === "open" ? `Closes ${fmtDateTime(f.closesAt)}` : undefined}>
+    <span className={cn("inline-flex h-5 items-center gap-1 rounded-md px-1.5 text-xs", s.cls)} title={f.status === "open" ? `Closes ${fmtDateTime(f.closesAt)}` : undefined}>
       <s.icon className="h-3 w-3" aria-hidden /> {s.text}
     </span>
   );
@@ -122,14 +122,14 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
   const hint = !isOpen ? null : !actorId ? "Connect a wallet to vote" : !me ? "Create a profile to vote" : myVote ? (f.allowVoteChange ? "You can change your vote until close" : "Your vote is final") : "Votes are free and off-chain";
 
   return (
-    <article className={cn("glass rounded-2xl", compact ? "p-4" : "p-5")}>
+    <article className={cn("panel rounded-2xl", compact ? "p-4" : "p-5")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusChip f={f} />
             {milestone && <span className="chip text-muted-foreground">{milestone.title}</span>}
           </div>
-          <h3 className={cn("mt-2 font-semibold leading-snug", compact ? "text-sm" : "text-base")}>{f.question}</h3>
+          <h3 className={cn("mt-2 font-medium leading-snug", compact ? "text-sm" : "text-base")}>{f.question}</h3>
         </div>
         {!compact && (canModerate || canResolve) && (f.status === "open" || f.status === "closed") && (
           <DropdownMenu>
@@ -172,7 +172,7 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
         <div className="mt-4 flex gap-3 rounded-xl bg-ok/10 p-3.5">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-ok" aria-hidden />
           <div className="min-w-0 text-sm">
-            <p className="font-semibold">{f.options.find((o) => o.id === f.result!.optionId)?.label}</p>
+            <p className="font-medium">{f.options.find((o) => o.id === f.result!.optionId)?.label}</p>
             <p className="mt-0.5 text-muted-foreground">{f.result.note}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {profileById(state, f.result.resolvedBy)?.displayName ?? "Resolver"} · {fmtDateTime(f.result.resolvedAt)}
@@ -212,7 +212,7 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
                       {solid && <Check className="h-4 w-4 text-brand" aria-hidden />}
                       {o.label}
                     </span>
-                    <span className="text-xl font-semibold tabular-nums">{busy === o.id ? "…" : `${Math.round(pct)}%`}</span>
+                    <span className="text-xl font-medium tabular-nums">{busy === o.id ? "…" : `${Math.round(pct)}%`}</span>
                   </span>
                   <span className={cn("relative mt-0.5 block text-xs", "text-muted-foreground")}>
                     {tally?.counts[o.id] ?? 0} vote{(tally?.counts[o.id] ?? 0) === 1 ? "" : "s"}
@@ -252,7 +252,7 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
                     {o.label}
                   </span>
                   <span className="tabular-nums text-muted-foreground">
-                    <span className="font-semibold text-foreground">{Math.round(pct)}%</span> · {tally?.counts[o.id] ?? 0}
+                    <span className="font-medium text-foreground">{Math.round(pct)}%</span> · {tally?.counts[o.id] ?? 0}
                   </span>
                 </span>
               </button>
@@ -269,11 +269,11 @@ export function ForecastCard({ forecast: f, project, state, compact, onPage }: {
         {!compact && (
           <span className="ml-auto flex items-center gap-1">
             {total > 0 && !onPage && (
-              <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowTrend((s) => !s)} aria-expanded={showTrend}>
+              <button className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowTrend((s) => !s)} aria-expanded={showTrend}>
                 <LineIcon className="h-3.5 w-3.5" /> Trend
               </button>
             )}
-            <button className="inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowDetails((s) => !s)} aria-expanded={showDetails}>
+            <button className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-foreground/[0.05] hover:text-foreground" onClick={() => setShowDetails((s) => !s)} aria-expanded={showDetails}>
               Details <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-base", showDetails && "rotate-180")} />
             </button>
           </span>
@@ -467,7 +467,7 @@ export function CreateForecastDialog({ open, onOpenChange, project, state }: { o
           <div className="space-y-1.5">
             <Label htmlFor="fc-o">Options</Label>
             <Input id="fc-o" value={form.options} onChange={(e) => setForm((f) => ({ ...f, options: e.target.value }))} placeholder="Yes, No" />
-            <p className="text-xs text-muted-foreground">Leave empty for Yes/No, or list 2–6 comma-separated options.</p>
+            <p className="text-xs text-muted-foreground">Leave empty for Yes/No, or list 2–6 options separated by commas</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="fc-c">Resolution criteria</Label>
@@ -573,12 +573,12 @@ export function ForecastTile({ f, state, hideProject }: { f: Forecast; state: Pu
   const result = f.result ? f.options.find((o) => o.id === f.result!.optionId) : null;
   return (
     <li>
-      <Link to={`/questpulse/${f.id}`} className="glass lift group flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link to={`/questpulse/${f.id}`} className="panel lift group flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusChip f={f} />
           {mine && <span className="chip bg-brand/15 text-brand">Voted</span>}
         </div>
-        <h3 className="mt-2 line-clamp-2 font-semibold leading-snug">{f.question}</h3>
+        <h3 className="mt-2 line-clamp-2 font-medium leading-snug">{f.question}</h3>
         {!hideProject && <p className="mt-0.5 truncate text-xs text-muted-foreground">{project?.title}</p>}
         <div className="mt-auto pt-4">
           <ShareBar options={f.options} counts={t?.counts ?? {}} total={t?.total ?? 0} />

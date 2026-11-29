@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import { useMemo } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-import { CalendarClock, Compass, Inbox, Trophy, FolderKanban, UsersRound, Coins, Radio, Plus, ArrowRight } from "lucide-react";
+import { Compass, Inbox, Plus, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useData } from "@/lib/data/DataProvider";
-import { EmptyState, PersonAvatar, ProvenanceBadge, SectionHeading, Stat } from "@/components/bp/primitives";
+import { EmptyState, PersonAvatar, SectionHeading, Stat } from "@/components/bp/primitives";
 import { ProjectCard } from "@/components/bp/ProjectCard";
 import { daysLeft, fmtDate, profileById, projectById, timeAgo } from "@/lib/selectors";
 import { scoutProjects } from "@shared/agents";
@@ -59,44 +59,39 @@ export default function Index() {
 
   const active = state.projects.filter((p) => p.status === "open" || p.status === "in_progress" || p.status === "review");
   const featured = recs.length ? recs.map((r) => r.project) : active.slice(0, 4);
-  const firstName = me?.displayName.replace(/\s*\(demo\)/i, "").split(" ")[0];
 
   return (
     <div className="space-y-10">
-      <section className="flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-2xl">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-[40px]">{me ? `Welcome back, ${firstName}` : "Bring an idea. Find a builder."}</h1>
-          <p className="mt-2 text-muted-foreground">{me ? "Here's what's moving across your projects." : "Prove what you can create, with rewards escrowed on Solana."}</p>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            <ProvenanceBadge kind="onchain">Escrow on-chain</ProvenanceBadge>
-            <ProvenanceBadge kind="offchain">Projects off-chain</ProvenanceBadge>
-            <ProvenanceBadge kind="pulse">QuestPulse opinion</ProvenanceBadge>
-            <ProvenanceBadge kind="x402">x402 research</ProvenanceBadge>
-          </div>
-        </div>
-        <div className="flex gap-2">
+      <section className="max-w-2xl">
+        <h1 className="text-3xl font-medium leading-tight sm:text-4xl">{me ? "Overview" : "Bring an idea. Find a builder."}</h1>
+        <p className="mt-3 text-base text-muted-foreground sm:text-lg">
+          {me ? "Deadlines, requests and invitations across everything you own or joined" : "Owners post briefs with rewards escrowed on Solana. Builders join, ship the deliverables and get paid when their work is selected."}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
           {!connected && !actorId ? (
-            <Button onClick={() => setVisible(true)}>Connect wallet</Button>
+            <Button size="lg" onClick={() => setVisible(true)}>
+              Connect wallet
+            </Button>
           ) : (
-            <Button asChild className="gap-1.5">
+            <Button size="lg" asChild className="gap-1.5">
               <Link to="/projects/new">
                 <Plus className="h-4 w-4" /> New project
               </Link>
             </Button>
           )}
-          <Button variant="outline" asChild>
-            <Link to="/projects">Discover</Link>
+          <Button size="lg" variant="outline" asChild>
+            <Link to="/projects">Browse projects</Link>
           </Button>
         </div>
       </section>
 
       {mine && (
-        <section aria-label="Your stats" className="glass grid grid-cols-2 gap-6 rounded-2xl p-5 sm:grid-cols-3 lg:grid-cols-5">
-          <Stat icon={FolderKanban} label="Owned" value={mine.owned.length} sub={`${mine.owned.filter((p) => p.status !== "completed" && p.status !== "cancelled").length} active`} />
-          <Stat icon={UsersRound} label="Joined" value={mine.joined.length} sub={mine.pending.length ? `${mine.pending.length} pending` : "active"} />
-          <Stat icon={Coins} label="Funding txs" value={mine.fundTxs.length} sub={<span className="text-chain">on-chain</span>} />
-          <Stat icon={Trophy} label="Wins" value={mine.wins.length} sub={`${mine.claimTxs.length} claimed`} />
-          <Stat icon={Radio} label="Votes" value={mine.votes} sub={<span className="text-pulse">QuestPulse</span>} />
+        <section aria-label="Your stats" className="panel grid grid-cols-2 gap-6 rounded-2xl p-5 sm:grid-cols-3 lg:grid-cols-5">
+          <Stat label="Owned" value={mine.owned.length} sub={`${mine.owned.filter((p) => p.status !== "completed" && p.status !== "cancelled").length} active`} />
+          <Stat label="Joined" value={mine.joined.length} sub={mine.pending.length ? `${mine.pending.length} pending` : "active"} />
+          <Stat label="Funding transactions" value={mine.fundTxs.length} sub="on-chain" />
+          <Stat label="Wins" value={mine.wins.length} sub={`${mine.claimTxs.length} claimed`} />
+          <Stat label="QuestPulse votes" value={mine.votes} sub="off-chain" />
         </section>
       )}
 
@@ -106,7 +101,7 @@ export default function Index() {
           {mine.invites.map((m) => {
             const p = projectById(state, m.projectId);
             return (
-              <div key={m.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-3.5 pl-4">
+              <div key={m.id} className="panel flex flex-wrap items-center gap-3 rounded-2xl p-3.5 pl-4">
                 <Inbox className="h-4 w-4 text-muted-foreground" aria-hidden />
                 <p className="min-w-0 flex-1 text-sm">
                   Invited to <Link className="font-medium underline-offset-4 hover:underline" to={`/projects/${m.projectId}`}>{p?.title}</Link> <span className="text-muted-foreground">as {m.role}</span>
@@ -124,7 +119,7 @@ export default function Index() {
             const p = projectById(state, m.projectId);
             const who = profileById(state, m.profileId);
             return (
-              <div key={m.id} className="glass flex flex-wrap items-center gap-3 rounded-2xl p-3.5 pl-4">
+              <div key={m.id} className="panel flex flex-wrap items-center gap-3 rounded-2xl p-3.5 pl-4">
                 <PersonAvatar profile={who} size={28} />
                 <p className="min-w-0 flex-1 text-sm">
                   <span className="font-medium">{who?.displayName}</span> <span className="text-muted-foreground">wants to join</span> <Link className="underline-offset-4 hover:underline" to={`/projects/${m.projectId}`}>{p?.title}</Link>
@@ -178,27 +173,25 @@ export default function Index() {
         </div>
 
         <aside className="space-y-6">
-          <section className="glass rounded-2xl p-5">
-            <h2 className="mb-3 text-sm font-semibold">Coming up</h2>
+          <section className="panel rounded-2xl p-5">
+            <h2 className="mb-3 text-sm font-medium">Coming up</h2>
             {!mine ? (
-              <p className="text-sm text-muted-foreground">Connect a wallet to see your deadlines.</p>
+              <p className="text-sm text-muted-foreground">Connect a wallet to see your deadlines</p>
             ) : mine.upcoming.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing due in two weeks.</p>
+              <p className="text-sm text-muted-foreground">Nothing due in the next 14 days</p>
             ) : (
               <ol className="space-y-3">
                 {mine.upcoming.map((u, i) => {
                   const d = daysLeft(u.due);
                   return (
-                    <li key={i} className="flex gap-3">
-                      <span className={cn("mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg", d <= 2 ? "bg-destructive/10 text-destructive" : "bg-foreground/[0.05] text-muted-foreground")}>
-                        <CalendarClock className="h-3.5 w-3.5" aria-hidden />
-                      </span>
+                    <li key={i} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3">
+                      <span className={cn("pt-0.5 font-mono text-xs tabular-nums", d <= 2 ? "text-destructive" : "text-muted-foreground")}>{d < 0 ? "late" : d === 0 ? "today" : `${d}d`}</span>
                       <div className="min-w-0 text-sm">
                         <Link to={`/projects/${u.projectId}`} className="line-clamp-1 font-medium underline-offset-4 hover:underline">
                           {u.label}
                         </Link>
                         <div className="truncate text-xs text-muted-foreground">
-                          {fmtDate(u.due)} · {d < 0 ? "overdue" : d === 0 ? "today" : `${d}d`}
+                          {u.label === "Deadline" ? u.title : `${u.title}, due ${fmtDate(u.due)}`}
                         </div>
                       </div>
                     </li>
@@ -209,16 +202,18 @@ export default function Index() {
           </section>
 
           {mine && mine.wins.length > 0 && (
-            <section className="glass rounded-2xl p-5 text-sm">
-              <Trophy className="mb-2 h-5 w-5 text-brand" aria-hidden />
-              {mine.wins.length} win{mine.wins.length > 1 ? "s" : ""}. Claim from each project's Funding tab.
+            <section className="panel rounded-2xl p-5 text-sm">
+              <p className="font-medium">
+                {mine.wins.length} winning submission{mine.wins.length > 1 ? "s" : ""}
+              </p>
+              <p className="mt-1 text-muted-foreground">Claim each reward from the project's Funding tab</p>
             </section>
           )}
 
-          <section className="glass rounded-2xl p-5">
-            <h2 className="mb-3 text-sm font-semibold">Activity</h2>
+          <section className="panel rounded-2xl p-5">
+            <h2 className="mb-3 text-sm font-medium">Activity</h2>
             {state.activities.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No activity yet.</p>
+              <p className="text-sm text-muted-foreground">No activity yet</p>
             ) : (
               <ul className="space-y-3">
                 {state.activities.slice(0, 7).map((a) => {

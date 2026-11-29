@@ -88,8 +88,8 @@ export default function Projects() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Discover projects</h1>
-          <p className="mt-1 text-muted-foreground">Find work that fits your skills.</p>
+          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Discover projects</h1>
+          <p className="mt-1 text-muted-foreground">Open briefs from owners, filtered by skill, reward and deadline</p>
         </div>
         <Button asChild>
           <Link to="/projects/new">Publish a project</Link>
@@ -125,7 +125,7 @@ export default function Projects() {
       </div>
 
       {showFilters && (
-        <div className="space-y-5 glass rounded-2xl p-5">
+        <div className="space-y-5 panel rounded-2xl p-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FilterSelect label="Category" value={category} onChange={setCategory} options={[["all", "All categories"], ...categories.map((c) => [c, c] as [string, string])]} />
             <FilterSelect label="Status" value={status} onChange={(v) => setStatus(v as any)} options={[["all", "Any status"], ["open", "Open"], ["in_progress", "In progress"], ["review", "In review"], ["completed", "Completed"], ["cancelled", "Cancelled"]]} />
@@ -145,7 +145,7 @@ export default function Projects() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => setSkills((cur) => (on ? cur.filter((x) => x !== s) : [...cur, s]))}
-                    className={cn("rounded-full border px-3 py-1 text-xs transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary")}
+                    className={cn("h-7 rounded-md border px-2.5 text-xs transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary")}
                   >
                     {s}
                   </button>

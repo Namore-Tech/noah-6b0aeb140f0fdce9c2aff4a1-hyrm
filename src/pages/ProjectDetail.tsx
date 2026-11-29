@@ -62,7 +62,7 @@ export default function ProjectDetail() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-          <TabsList className="glass h-auto w-max gap-0.5 p-1">
+          <TabsList className="panel h-auto w-max gap-0.5 p-1">
             {(
               [
                 ["overview", "Overview"],
@@ -170,7 +170,7 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
       <Button onClick={() => run("respondInvite", { membershipId: mine.id, accept: true }, { success: "Invitation accepted" })}>Accept invitation</Button>
     );
   } else if (mine?.status === "rejected") {
-    participation = <span className="text-sm text-muted-foreground">The owner declined your request.</span>;
+    participation = <span className="text-sm text-muted-foreground">The owner declined your request</span>;
   } else if (joinable) {
     participation = (
       <Button onClick={() => setJoinOpen(true)} disabled={!me || (full && project.participation === "open")} className="gap-1.5" title={!me ? "Connect a wallet and create a profile first" : undefined}>
@@ -181,7 +181,7 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
   }
 
   return (
-    <header className="glass flex flex-col gap-5 rounded-2xl p-5 sm:p-6 lg:flex-row lg:items-start">
+    <header className="panel flex flex-col gap-5 rounded-2xl p-5 sm:p-6 lg:flex-row lg:items-start">
       <ProjectGlyph category={project.category} title={project.title} size={56} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -190,7 +190,7 @@ function Header({ project, state, onTab }: { project: Project; state: PublicStat
           <span className="chip text-muted-foreground">{project.participation === "open" ? "Open to join" : "Approval required"}</span>
           {project.isDemo && <ProvenanceBadge kind="demo" />}
         </div>
-        <h1 className="mt-2.5 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{project.title}</h1>
+        <h1 className="mt-2.5 text-2xl font-medium leading-tight tracking-tight sm:text-3xl">{project.title}</h1>
         <p className="mt-1.5 max-w-2xl text-muted-foreground">{project.summary}</p>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <span className="flex items-center gap-2">
@@ -300,7 +300,7 @@ function ProofStrip({ project, state, onTab }: { project: Project; state: Public
             : "Account not found";
 
   return (
-    <div className="glass grid gap-6 rounded-2xl p-5 md:grid-cols-3">
+    <div className="panel grid gap-6 rounded-2xl p-5 md:grid-cols-3">
       <button className="w-full min-w-0 rounded-lg text-left" onClick={() => onTab("milestones")}>
         <Lane label="Built" value={progress} tone="built" provenance="offchain" detail={project.milestones.length ? `${done} of ${project.milestones.length} milestones done` : "No milestones defined"} />
       </button>
@@ -337,8 +337,8 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-6">
-        <section className="glass rounded-2xl p-5 sm:p-6">
-          <h2 className="mb-2 text-base font-semibold">About</h2>
+        <section className="panel rounded-2xl p-5 sm:p-6">
+          <h2 className="mb-2 text-base font-medium">About</h2>
           <p className="max-w-prose whitespace-pre-line leading-relaxed text-foreground/90">{project.description}</p>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
@@ -360,9 +360,9 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
 
         <ProjectDocuments projectId={project.id} canManage={canManage} />
 
-        <section className="glass rounded-2xl p-5 sm:p-6">
+        <section className="panel rounded-2xl p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">Deliverables</h2>
+            <h2 className="text-base font-medium">Deliverables</h2>
             <span className="label">
               {project.deliverables.filter((d) => subs.some((s) => s.deliverableIds.includes(d.id) && s.status !== "rejected")).length}/{project.deliverables.length} submitted
             </span>
@@ -372,7 +372,7 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
               const covered = subs.some((s) => s.deliverableIds.includes(d.id) && s.status !== "rejected");
               return (
                 <li key={d.id} className="flex items-start gap-3 rounded-xl bg-foreground/[0.03] p-3">
-                  <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${covered ? "bg-ok/15 text-ok" : "bg-foreground/[0.06] text-muted-foreground"}`}>{i + 1}</span>
+                  <span className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium ${covered ? "bg-ok/15 text-ok" : "bg-foreground/[0.06] text-muted-foreground"}`}>{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
                       {d.title}
@@ -389,9 +389,9 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
       </div>
 
       <aside className="space-y-6">
-        <section className="glass rounded-2xl p-5">
+        <section className="panel rounded-2xl p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Team</h2>
+            <h2 className="text-sm font-medium">Team</h2>
             <button className="text-xs text-muted-foreground hover:text-foreground" onClick={() => onTab("team")}>
               View all
             </button>
@@ -416,8 +416,8 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
           </ul>
         </section>
         {openForecast && <ForecastCard forecast={openForecast} project={project} state={state} compact />}
-        <section className="glass rounded-2xl p-5">
-          <h2 className="mb-2 text-sm font-semibold">Skills</h2>
+        <section className="panel rounded-2xl p-5">
+          <h2 className="mb-2 text-sm font-medium">Skills</h2>
           <div className="flex flex-wrap gap-1.5">
             {project.skills.map((s) => (
               <span key={s} className="chip">
@@ -427,7 +427,7 @@ function Overview({ project, state, onTab }: { project: Project; state: PublicSt
           </div>
           {links.length > 0 && (
             <>
-              <h2 className="mb-2 mt-5 text-sm font-semibold">Links</h2>
+              <h2 className="mb-2 mt-5 text-sm font-medium">Links</h2>
               <div className="flex flex-wrap gap-1.5">
                 {links.map((l) => (
                   <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="chip transition-colors hover:bg-foreground/[0.1]">

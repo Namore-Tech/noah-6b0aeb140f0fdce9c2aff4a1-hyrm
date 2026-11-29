@@ -37,7 +37,7 @@ export function TeamSection({ project, state }: { project: Project; state: Publi
     <section aria-labelledby="team-title" className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="team-title" className="text-lg font-semibold">
+          <h2 id="team-title" className="text-lg font-medium">
             Team
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -150,10 +150,10 @@ function TeamBlock({ team, project, state, onInvite }: { team: Team; project: Pr
   const teamSubs = submissionsOf(state, project.id).filter((s) => s.teamId === team.id);
 
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold">{team.name}</h3>
+          <h3 className="text-base font-medium">{team.name}</h3>
           <p className="text-sm text-muted-foreground">
             {team.description || "No description"} · {members.length} member{members.length === 1 ? "" : "s"}
             {teamSubs.length ? ` · ${teamSubs.length} submission${teamSubs.length > 1 ? "s" : ""}` : ""}
@@ -210,12 +210,12 @@ function PersonCard({ m, project, state }: { m: Membership; project: Project; st
             {p?.isDemo && <ProvenanceBadge kind="demo" iconOnly />}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px]">
-            <span className={cn("inline-flex items-center gap-1 rounded-full px-1.5 py-px font-medium", isOwner ? "bg-brand/15 text-brand" : m.role === "lead" ? "bg-x402/12 text-x402" : "bg-foreground/[0.06] text-muted-foreground")}>
+            <span className={cn("inline-flex items-center gap-1 rounded px-1.5 py-px", isOwner ? "bg-brand/15 text-brand" : m.role === "lead" ? "bg-x402/12 text-x402" : "bg-foreground/[0.06] text-muted-foreground")}>
               {isOwner && <Crown className="h-3 w-3" aria-hidden />}
               {ROLE_LABEL[m.role]}
             </span>
             {isMod && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-foreground/[0.06] px-1.5 py-px text-muted-foreground" title="Moderator">
+              <span className="inline-flex items-center gap-0.5 rounded bg-foreground/[0.06] px-1.5 py-px text-muted-foreground" title="Moderator">
                 <Shield className="h-3 w-3" aria-hidden /> Mod
               </span>
             )}
@@ -240,7 +240,7 @@ function PersonCard({ m, project, state }: { m: Membership; project: Project; st
       {relevant.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {relevant.slice(0, 3).map((s) => (
-            <span key={s} className={cn("rounded-full px-2 py-0.5 text-[11px]", project.skills.some((x) => x.toLowerCase() === s.toLowerCase()) ? "bg-foreground text-background" : "bg-foreground/[0.06]")}>
+            <span key={s} className={cn("rounded-md px-2 py-0.5 text-xs", project.skills.some((x) => x.toLowerCase() === s.toLowerCase()) ? "bg-foreground text-background" : "bg-foreground/[0.06]")}>
               {s}
             </span>
           ))}
@@ -279,7 +279,7 @@ function PersonCard({ m, project, state }: { m: Membership; project: Project; st
                 </div>
               </form>
             ) : (
-              <p>{m.contribution || <span className="text-muted-foreground">Not described yet.</span>}</p>
+              <p>{m.contribution || <span className="text-muted-foreground">Not described yet</span>}</p>
             )}
           </div>
           {(milestones.length > 0 || subs.length > 0) && (

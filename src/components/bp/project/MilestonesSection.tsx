@@ -28,10 +28,10 @@ export function MilestonesSection({ project, state }: { project: Project; state:
     <section aria-labelledby="ms-title" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="ms-title" className="text-lg font-semibold">
+          <h2 id="ms-title" className="text-lg font-medium">
             Milestones
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Measurable checkpoints toward the deadline.</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Measurable checkpoints toward the deadline</p>
         </div>
         {isMod && project.status !== "completed" && project.status !== "cancelled" && (
           <Button variant="outline" onClick={() => setAdding(true)} className="gap-1.5">
@@ -64,7 +64,7 @@ function MilestoneRow({ m, project, state, canUpdate, forecastCount, onStatus }:
       <Icon className={cn("absolute -left-[33px] top-0.5 h-5 w-5 bg-background", m.status === "done" ? "text-ok" : m.status === "in_progress" ? "text-x402" : "text-muted-foreground")} aria-hidden />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold">{m.title}</h3>
+          <h3 className="font-medium">{m.title}</h3>
           <p className={cn("text-xs", overdue ? "text-destructive" : "text-muted-foreground")}>
             Due {fmtDate(m.dueDate)}
             {m.status === "done" && m.completedAt ? ` · completed ${fmtDate(m.completedAt)}` : overdue ? ` · ${Math.abs(d)}d overdue` : ""}

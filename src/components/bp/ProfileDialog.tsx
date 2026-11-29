@@ -58,7 +58,7 @@ export function ProfileDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <div className="space-y-1.5">
             <Label htmlFor="pf-skills">Skills</Label>
             <Input id="pf-skills" value={form.skills} onChange={set("skills")} placeholder="Rust, Anchor, React" />
-            <p className="text-xs text-muted-foreground">Comma-separated. Project Scout uses these to match you.</p>
+            <p className="text-xs text-muted-foreground">Separate with commas. Project Scout uses these to match you with projects</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">

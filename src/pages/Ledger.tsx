@@ -15,13 +15,13 @@ export default function Ledger() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ledger</h1>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Ledger</h1>
         <p className="mt-1 max-w-2xl text-muted-foreground">Escrow transactions and x402 receipts, kept apart. x402 never funds escrow.</p>
       </div>
 
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-lg font-semibold">Solana program transactions</h2>
+          <h2 className="text-lg font-medium">Solana program transactions</h2>
           <ProvenanceBadge kind="onchain" />
         </div>
         
@@ -30,7 +30,7 @@ export default function Ledger() {
             Create and fund escrow from a project's Funding tab.
           </EmptyState>
         ) : (
-          <div className="glass overflow-x-auto rounded-2xl">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">
@@ -65,17 +65,17 @@ export default function Ledger() {
 
       <section>
         <div className="mb-3 flex items-center gap-2">
-          <h2 className="text-lg font-semibold">Your x402 receipts</h2>
+          <h2 className="text-lg font-medium">Your x402 receipts</h2>
           <ProvenanceBadge kind="x402" />
         </div>
         {mode === "demo" ? (
           <p className="text-sm text-muted-foreground">x402 receipts are created by the API server when a payment settles. Demo mode doesn't process payments.</p>
         ) : !actorId ? (
-          <p className="text-sm text-muted-foreground">Sign in with your wallet to see your receipts.</p>
+          <p className="text-sm text-muted-foreground">Sign in with your wallet to see your receipts</p>
         ) : receipts.length === 0 ? (
           <EmptyState icon={ScrollText} title="No paid resources yet" action={<Link to="/agents" className="text-sm underline underline-offset-4">Open the research agent</Link>} />
         ) : (
-          <div className="glass overflow-x-auto rounded-2xl">
+          <div className="panel overflow-x-auto rounded-2xl">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="text-muted-foreground">
                 <tr className="border-b">

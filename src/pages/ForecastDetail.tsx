@@ -67,15 +67,15 @@ export default function ForecastDetail() {
         </aside>
       </div>
 
-      <section className="glass rounded-2xl p-5" aria-labelledby="trend-title">
+      <section className="panel rounded-2xl p-5" aria-labelledby="trend-title">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="trend-title" className="text-base font-semibold">
+          <h2 id="trend-title" className="text-base font-medium">
             Vote trend
           </h2>
           <span className="text-xs text-muted-foreground">Cumulative votes per option, by day</span>
         </div>
         {total === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">The trend appears after the first vote.</p>
+          <p className="py-10 text-center text-sm text-muted-foreground">The trend appears after the first vote</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_220px]">
             <LinesChart dates={dates} series={series} label={`Cumulative votes per option for: ${f.question}`} />
@@ -88,7 +88,7 @@ export default function ForecastDetail() {
                       {o.label}
                     </span>
                     <span className="tabular-nums">
-                      <span className="font-semibold">{pct}%</span> <span className="text-muted-foreground">· {n}</span>
+                      <span className="font-medium">{pct}%</span> <span className="text-muted-foreground">· {n}</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/[0.07]">
@@ -103,7 +103,7 @@ export default function ForecastDetail() {
 
       {related.length > 0 && (
         <section aria-labelledby="rel-title" className="space-y-3">
-          <h2 id="rel-title" className="text-base font-semibold">
+          <h2 id="rel-title" className="text-base font-medium">
             More on {project.title}
           </h2>
           <ul className="grid gap-3 md:grid-cols-2">
@@ -119,11 +119,11 @@ export default function ForecastDetail() {
 
 function Fact({ icon: Icon, label, value, sub }: { icon: typeof Vote; label: string; value: React.ReactNode; sub?: string }) {
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="panel rounded-2xl p-4">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Icon className="h-3.5 w-3.5" aria-hidden /> {label}
       </div>
-      <div className="mt-1 text-lg font-semibold tabular-nums leading-snug">{value}</div>
+      <div className="mt-1 text-lg font-medium tabular-nums leading-snug">{value}</div>
       {sub && <div className="text-xs text-muted-foreground">{sub}</div>}
     </div>
   );

@@ -27,8 +27,8 @@ export default function Agents() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Agents</h1>
-        <p className="mt-1 max-w-2xl text-muted-foreground">Find work, plan milestones, buy research. Rule-based helpers run free; research is paid over x402.</p>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Agents</h1>
+        <p className="mt-1 max-w-2xl text-muted-foreground">Find work, check a brief, plan milestones and review submissions for free. Market research is paid per request over x402</p>
       </div>
       <Tabs
         value={tab}
@@ -70,7 +70,7 @@ export default function Agents() {
             <ResearchAgent />
           </TabsContent>
           <TabsContent value="review">
-            <div className="max-w-2xl space-y-3 glass rounded-2xl p-5 text-sm">
+            <div className="max-w-2xl space-y-3 panel rounded-2xl p-5 text-sm">
               <p>
                 The Submission Review Assistant runs on each submission for the project owner: open a project you own, go to <span className="font-medium">Submissions</span>, and choose <span className="font-medium">Run review assistant</span>.
               </p>
@@ -111,10 +111,10 @@ function Scout() {
             const days = daysLeft(m.project.deadline);
             const slots = Math.max(0, m.project.maxParticipants - participantCount(state!, m.project.id));
             return (
-              <li key={m.project.id} className="glass lift rounded-2xl p-5">
+              <li key={m.project.id} className="panel lift rounded-2xl p-5">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
                   <div className="min-w-0">
-                    <Link to={`/projects/${m.project.id}`} className="font-semibold hover:underline underline-offset-4">
+                    <Link to={`/projects/${m.project.id}`} className="font-medium hover:underline underline-offset-4">
                       {m.project.title}
                     </Link>
                     <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{m.project.summary}</p>
@@ -186,10 +186,10 @@ function MilestoneAssistant() {
       </div>
       <ol className="space-y-3">
         {drafts.map((d, i) => (
-          <li key={i} className="glass rounded-2xl p-5">
+          <li key={i} className="panel rounded-2xl p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="font-semibold">{d.title}</h3>
+                <h3 className="font-medium">{d.title}</h3>
                 <p className="text-xs text-muted-foreground">Due {fmtDate(d.dueDate)}</p>
                 <p className="mt-1 text-sm">{d.description}</p>
               </div>
@@ -321,7 +321,7 @@ function ResearchAgent() {
   return (
     <div className="grid gap-8 lg:grid-cols-[360px_1fr]">
       <div className="space-y-5">
-        <div className="glass rounded-2xl p-4 text-sm">
+        <div className="panel rounded-2xl p-4 text-sm">
           <div className="mb-2 flex items-center justify-between">
             <span className="font-medium">x402 configuration</span>
             <ProvenanceBadge kind="x402" />
@@ -347,7 +347,7 @@ function ResearchAgent() {
         </div>
 
         <fieldset className="space-y-3">
-          <legend className="mb-1 font-semibold">Resources</legend>
+          <legend className="mb-1 font-medium">Resources</legend>
           {catalog?.resources.map((r) => (
             <div key={r.id} className="rounded-xl border border-foreground/10 p-3 text-sm">
               <label className="flex items-start gap-2">
@@ -391,7 +391,7 @@ function ResearchAgent() {
         </fieldset>
 
         <fieldset className="grid grid-cols-2 gap-3">
-          <legend className="col-span-2 mb-1 font-semibold">Spending limits (USDC)</legend>
+          <legend className="col-span-2 mb-1 font-medium">Spending limits (USDC)</legend>
           <div className="space-y-1.5">
             <Label htmlFor="lim-call">Per request</Label>
             <Input id="lim-call" type="number" min="0" step="0.01" value={perCall} onChange={(e) => setPerCall(e.target.value)} />
@@ -418,7 +418,7 @@ function ResearchAgent() {
       </div>
 
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Report</h2>
+        <h2 className="text-lg font-medium">Report</h2>
         {steps.length === 0 ? (
           <EmptyState icon={Receipt} title="No resources used yet">
             Choose resources and limits, then run the agent. Each resource used appears here with its cost and settlement transaction.
@@ -446,7 +446,7 @@ function ResearchAgent() {
               <dt className="text-muted-foreground">URL</dt>
               <dd className="break-all font-mono text-xs">{approval.pr.resource?.url ?? approval.step.url}</dd>
               <dt className="text-muted-foreground">Price</dt>
-              <dd className="text-base font-semibold text-x402">{formatAmount(approval.req.amount, approval.req.asset)}</dd>
+              <dd className="text-base font-medium text-x402">{formatAmount(approval.req.amount, approval.req.asset)}</dd>
               <dt className="text-muted-foreground">Network</dt>
               <dd>{approval.req.network}</dd>
               <dt className="text-muted-foreground">Recipient</dt>
@@ -472,7 +472,7 @@ function StepCard({ step: s }: { step: Step }) {
     s.status === "done" ? <CheckCircle2 className="h-5 w-5 text-ok" /> : s.status === "failed" ? <XCircle className="h-5 w-5 text-destructive" /> : s.status === "skipped" ? <MinusCircle className="h-5 w-5 text-muted-foreground" /> : <Loader2 className="h-5 w-5 animate-spin" />;
   const label: Record<StepStatus, string> = { queued: "Queued", probing: "Checking price…", awaiting_approval: "Waiting for your approval", paying: "Paying and fetching…", done: "Done", skipped: "Skipped", failed: "Failed" };
   return (
-    <article className="glass rounded-2xl p-5">
+    <article className="panel rounded-2xl p-5">
       <div className="flex flex-wrap items-center gap-3">
         {icon}
         <h3 className="min-w-0 flex-1 font-medium">{s.label}</h3>
@@ -499,20 +499,20 @@ function ReportView({ data }: { data: unknown }) {
         <div className="flex flex-wrap gap-6">
           <div>
             <div className="text-muted-foreground">Health</div>
-            <div className="text-2xl font-semibold tracking-tight">
+            <div className="text-2xl font-medium tracking-tight">
               {a.health.score} <span className="text-base font-medium text-muted-foreground">{a.health.label}</span>
             </div>
           </div>
           <div>
             <div className="text-muted-foreground">Schedule risk</div>
-            <div className="text-2xl font-semibold tracking-tight capitalize">{a.deadlineRisk.risk}</div>
+            <div className="text-2xl font-medium tracking-tight capitalize">{a.deadlineRisk.risk}</div>
             <div className="text-xs text-muted-foreground">
               {a.deadlineRisk.actualProgress}% done vs {a.deadlineRisk.expectedProgress}% expected
             </div>
           </div>
           <div>
             <div className="text-muted-foreground">Required deliverables submitted</div>
-            <div className="text-2xl font-semibold tracking-tight">{a.submissions.coverageOfRequired}%</div>
+            <div className="text-2xl font-medium tracking-tight">{a.submissions.coverageOfRequired}%</div>
           </div>
         </div>
         {a.narrative && <p className="rounded-xl bg-foreground/[0.04] p-3">{a.narrative}</p>}
@@ -577,7 +577,7 @@ function ScoreRing({ value }: { value: number }) {
         <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--foreground) / 0.08)" strokeWidth="4" />
         <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--brand))" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} className="transition-[stroke-dasharray] duration-slow ease-smooth" />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">{value}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-medium tabular-nums">{value}</span>
     </div>
   );
 }

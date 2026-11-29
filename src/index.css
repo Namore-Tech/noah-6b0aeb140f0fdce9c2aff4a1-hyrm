@@ -5,7 +5,7 @@
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 
-BuildProof — light glass (primary) + designed dark glass.
+BuildProof — light graphite + midnight dark. Glass (blur) only on overlays.
 Semantic provenance colors stay consistent across themes:
   --chain  on-chain Solana state     --pulse  QuestPulse (off-chain opinion)
   --x402   x402 HTTP payments        --brand  light-blue accent
@@ -14,27 +14,26 @@ Semantic provenance colors stay consistent across themes:
 @layer base {
   :root {
     /* surfaces */
-    --background: 230 45% 98%;          /* #F7F8FC */
-    --background-2: 222 43% 95%;        /* #EEF1F8 */
-    --foreground: 220 38% 15%;          /* #172033 */
+    --background: 220 14% 97%;          /* #F6F7F9 */
+    --foreground: 222 24% 12%;          /* #171C26 */
     --card: 0 0% 100%;
-    --card-foreground: 220 38% 15%;
+    --card-foreground: 222 24% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 220 38% 15%;
+    --popover-foreground: 222 24% 12%;
 
-    --primary: 220 38% 15%;
+    --primary: 222 24% 12%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 222 40% 95%;
-    --secondary-foreground: 220 38% 15%;
-    --muted: 222 35% 95%;
-    --muted-foreground: 222 12% 54%;    /* #7B8498 */
-    --accent: 222 40% 94%;
-    --accent-foreground: 220 38% 15%;
+    --secondary: 220 14% 94%;
+    --secondary-foreground: 222 24% 12%;
+    --muted: 220 14% 94%;
+    --muted-foreground: 220 9% 42%;     /* #616774, 5.6:1 on white */
+    --accent: 220 14% 93%;
+    --accent-foreground: 222 24% 12%;
     --destructive: 356 72% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 222 28% 88%;
-    --input: 222 26% 86%;
+    --border: 220 13% 89%;
+    --input: 220 13% 86%;
     --ring: 204 74% 52%;
 
     /* semantic */
@@ -54,7 +53,7 @@ Semantic provenance colors stay consistent across themes:
     --opt-5: 337 71% 61%;
     --opt-6: 233 62% 57%;
 
-    /* glass */
+    /* overlay glass (top bar, menus, dialogs) */
     --glass-bg: 0 0% 100% / 0.62;
     --glass-bg-strong: 0 0% 100% / 0.8;
     --glass-border: 222 40% 80% / 0.45;
@@ -62,34 +61,33 @@ Semantic provenance colors stay consistent across themes:
     --glass-blur: 18px;
 
     /* depth */
-    --shadow-sm: 0 1px 2px hsl(222 40% 20% / 0.05), 0 1px 1px hsl(222 40% 20% / 0.03);
-    --shadow-md: 0 6px 20px -6px hsl(222 40% 25% / 0.12), 0 2px 6px -2px hsl(222 40% 25% / 0.06);
-    --shadow-lg: 0 20px 48px -12px hsl(222 40% 25% / 0.18), 0 6px 16px -6px hsl(222 40% 25% / 0.08);
+    --shadow-sm: 0 1px 2px hsl(220 20% 10% / 0.05);
+    --shadow-md: 0 8px 24px hsl(220 20% 10% / 0.06);
+    --shadow-lg: 0 16px 40px hsl(220 20% 10% / 0.12);
 
     /* shape & motion */
-    --radius: 1rem;
-    --radius-sm: 0.625rem;
-    --radius-lg: 1.375rem;
-    --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
-    --dur-fast: 160ms;
-    --dur-base: 220ms;
-    --dur-slow: 280ms;
+    --radius: 0.75rem;                  /* xl 12: inner blocks; lg 8: buttons, inputs */
+    --radius-sm: 0.375rem;              /* md 6: tags, tab triggers */
+    --radius-lg: 0.875rem;              /* 2xl 14: cards and panels */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-base: 200ms;
+    --dur-slow: 320ms;
 
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 220 38% 15%;
-    --sidebar-primary: 220 38% 15%;
+    --sidebar-background: 220 14% 98%;
+    --sidebar-foreground: 222 24% 12%;
+    --sidebar-primary: 222 24% 12%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 40% 94%;
-    --sidebar-accent-foreground: 220 38% 15%;
-    --sidebar-border: 222 28% 88%;
+    --sidebar-accent: 220 14% 93%;
+    --sidebar-accent-foreground: 222 24% 12%;
+    --sidebar-border: 220 13% 89%;
     --sidebar-ring: 204 74% 52%;
   }
 
   .dark {
     /* Midnight black: near-black with a faint blue cast, graphite-black surfaces. */
     --background: 228 32% 4%;           /* #07080C */
-    --background-2: 228 28% 6%;
     --foreground: 225 40% 97%;          /* #F3F5FA */
     --card: 228 20% 8%;                 /* #101218 */
     --card-foreground: 225 40% 97%;
@@ -136,7 +134,7 @@ Semantic provenance colors stay consistent across themes:
     --shadow-lg: 0 24px 56px -14px hsl(230 50% 1% / 0.9), 0 6px 16px -6px hsl(230 50% 1% / 0.65);
 
 
-    --sidebar-background: 228 30% 5%;
+    --sidebar-background: 228 30% 3%;
     --sidebar-foreground: 225 30% 92%;
     --sidebar-primary: 225 40% 97%;
     --sidebar-primary-foreground: 228 32% 5%;
@@ -161,24 +159,20 @@ Semantic provenance colors stay consistent across themes:
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: "tnum" 1, "cv11" 1;
     min-height: 100vh;
   }
 
-  /* Flat, quiet backdrop behind glass surfaces: a barely-there vertical tint, no glows. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-2)) 100%);
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-weight: 500;
+  }
+  h1 {
+    letter-spacing: -0.015em;
   }
 
-  h1, h2, h3, h4 {
-    @apply font-display tracking-tight;
-    font-weight: 600;
+  /* One icon stroke everywhere (lucide). */
+  svg.lucide {
+    stroke-width: 1.5;
   }
 
   :focus-visible {
@@ -209,14 +203,22 @@ Semantic provenance colors stay consistent across themes:
 }
 
 @layer components {
-  /* Frosted surface for selected elements (nav, cards, panels, menus). */
-  .glass {
-    background: hsl(var(--glass-bg));
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: inset 0 1px 0 hsl(var(--glass-highlight)), var(--shadow-md);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  /* Solid raised surface for cards and panels: hairline + small neutral shadow (none in dark). */
+  .panel {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--foreground) / 0.08);
+    box-shadow: var(--shadow-sm);
   }
+  .dark .panel {
+    box-shadow: none;
+  }
+  /* Top and bottom bars: content scrolls under them, so they get a light frost. */
+  .topbar {
+    background: hsl(var(--background) / 0.82);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+  /* Frosted surface, used only for things that float over content: menus, dialogs, popovers. */
   .glass-strong {
     background: hsl(var(--glass-bg-strong));
     border: 1px solid hsl(var(--glass-border));
@@ -230,18 +232,17 @@ Semantic provenance colors stay consistent across themes:
     box-shadow: var(--shadow-sm);
   }
   .lift {
-    transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+    transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
   }
   .lift:hover {
-    transform: translateY(-1px);
-    border-color: hsl(var(--foreground) / 0.16);
+    border-color: hsl(var(--foreground) / 0.18);
   }
   .lane-track {
     @apply relative h-1.5 w-full overflow-hidden rounded-full;
     background: hsl(var(--foreground) / 0.07);
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs;
     background: hsl(var(--foreground) / 0.05);
   }
   .label {
@@ -249,16 +250,16 @@ Semantic provenance colors stay consistent across themes:
   }
 }
 
-/* Wallet adapter button, integrated as a glass pill */
+/* Wallet adapter button, matched to the primary button */
 .wallet-adapter-button-trigger,
 .wallet-adapter-button.wallet-adapter-button-trigger {
   background: hsl(var(--primary)) !important;
   color: hsl(var(--primary-foreground)) !important;
-  font-family: "Geist", system-ui, sans-serif !important;
+  font-family: "Geist Variable", system-ui, sans-serif !important;
   font-weight: 500 !important;
   font-size: 14px !important;
-  height: 38px !important;
-  border-radius: 999px !important;
+  height: 36px !important;
+  border-radius: 8px !important;
   padding: 0 16px !important;
   white-space: nowrap !important;
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease) !important;
@@ -288,12 +289,12 @@ Semantic provenance colors stay consistent across themes:
   box-shadow: var(--shadow-lg) !important;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
-  font-family: "Geist", system-ui, sans-serif !important;
+  font-family: "Geist Variable", system-ui, sans-serif !important;
 }
 .wallet-adapter-modal-title,
 .wallet-adapter-modal-list .wallet-adapter-button {
   color: hsl(var(--foreground)) !important;
-  font-family: "Geist", system-ui, sans-serif !important;
+  font-family: "Geist Variable", system-ui, sans-serif !important;
 }
 .wallet-adapter-modal-list .wallet-adapter-button:hover {
   background: hsl(var(--foreground) / 0.06) !important;
@@ -312,5 +313,5 @@ Semantic provenance colors stay consistent across themes:
 }
 .wallet-adapter-dropdown-list-item {
   color: hsl(var(--foreground)) !important;
-  font-family: "Geist", system-ui, sans-serif !important;
+  font-family: "Geist Variable", system-ui, sans-serif !important;
 }

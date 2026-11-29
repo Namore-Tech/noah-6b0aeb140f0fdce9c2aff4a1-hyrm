@@ -72,7 +72,7 @@ export function ProjectReviewAgent({ initialProjectId }: { initialProjectId?: st
 
       {review && project && (
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <section className="glass h-fit rounded-2xl p-5" aria-labelledby="review-summary">
+          <section className="panel h-fit rounded-2xl p-5" aria-labelledby="review-summary">
             <h2 id="review-summary" className="sr-only">
               Summary
             </h2>
@@ -110,7 +110,7 @@ export function ProjectReviewAgent({ initialProjectId }: { initialProjectId?: st
               const items = review.checks.filter((c) => c.area === area);
               if (!items.length) return null;
               return (
-                <section key={area} className="glass rounded-2xl p-5" aria-labelledby={`area-${area}`}>
+                <section key={area} className="panel rounded-2xl p-5" aria-labelledby={`area-${area}`}>
                   <h3 id={`area-${area}`} className="text-sm font-medium">
                     {area}
                   </h3>

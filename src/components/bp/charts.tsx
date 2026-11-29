@@ -183,7 +183,7 @@ export function LinesChart({ dates, series, label, height = 220, valueLabel = "v
               <div key={s.id} className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: optColor(i) }} aria-hidden />
                 <span>{s.label}</span>
-                <span className="ml-auto pl-3 font-semibold tabular-nums">{s.values[hover]}</span>
+                <span className="ml-auto pl-3 font-medium tabular-nums">{s.values[hover]}</span>
               </div>
             ))}
           </Tooltip>

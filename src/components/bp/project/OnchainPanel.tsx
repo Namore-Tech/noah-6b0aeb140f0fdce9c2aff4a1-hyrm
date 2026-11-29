@@ -132,7 +132,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
     <section aria-labelledby="chain-title" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 id="chain-title" className="text-lg font-semibold">
+          <h2 id="chain-title" className="text-lg font-medium">
             Funding
           </h2>
           <InfoTip>Rewards are escrowed by the BuildProof program on Solana {SOLANA_CLUSTER}. A reward counts as funded only when the escrow account records it and holds the lamports.</InfoTip>
@@ -145,16 +145,16 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
       </div>
 
       <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
-        <div className="glass rounded-2xl p-5">
+        <div className="panel rounded-2xl p-5">
           <div className="flex items-center justify-between">
             <span className="label">Planned reward</span>
             <ProvenanceBadge kind="offchain" />
           </div>
-          <p className="mt-3 text-3xl font-semibold tracking-tight">{project.plannedRewardSol} SOL</p>
-          <p className="mt-1 text-xs text-muted-foreground">Owner's stated intent. Not proof of funding.</p>
+          <p className="mt-3 text-3xl font-medium tracking-tight">{project.plannedRewardSol} SOL</p>
+          <p className="mt-1 text-xs text-muted-foreground">Owner's stated intent, not proof of funding</p>
         </div>
 
-        <div className={`glass rounded-2xl p-5 ${c?.verifiedFunded ? "ring-1 ring-inset ring-chain/30" : ""}`}>
+        <div className={`panel rounded-2xl p-5 ${c?.verifiedFunded ? "ring-1 ring-inset ring-chain/30" : ""}`}>
           <div className="flex items-center justify-between">
             <span className="label">Escrow</span>
             <ProvenanceBadge kind="onchain" />
@@ -164,7 +164,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
               On-chain escrow isn't configured. Set <code className="font-mono text-xs">VITE_BUILDPROOF_PROGRAM_ID</code>.
             </p>
           ) : !pda ? (
-            <p className="mt-3 text-sm text-muted-foreground">No escrow yet. The reward is unfunded.</p>
+            <p className="mt-3 text-sm text-muted-foreground">No escrow yet, so the reward is unfunded</p>
           ) : chain.loading && !c ? (
             <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> Reading from chain…
@@ -178,7 +178,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
           ) : (
             <>
               <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight">{lamportsToSol(c.fundedLamports)}</span>
+                <span className="text-3xl font-medium tracking-tight">{lamportsToSol(c.fundedLamports)}</span>
                 <span className="text-muted-foreground">/ {lamportsToSol(c.rewardLamports)} SOL</span>
                 <span className={`ml-auto inline-flex items-center gap-1 text-xs font-medium ${c.verifiedFunded ? "text-chain" : "text-muted-foreground"}`}>
                   {c.verifiedFunded ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
@@ -212,7 +212,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
       )}
 
       {chain.configured && (
-        <div className="glass rounded-2xl p-5">
+        <div className="panel rounded-2xl p-5">
           {!wallet ? (
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               <Wallet className="h-4 w-4" /> Connect a wallet to sign on-chain actions.
@@ -231,7 +231,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
                   <Coins className="h-4 w-4" /> Create on-chain request
                 </Button>
               )}
-              {!pda && !isOwnerWallet && <p className="text-sm text-muted-foreground">Only the owner can open escrow.</p>}
+              {!pda && !isOwnerWallet && <p className="text-sm text-muted-foreground">Only the owner can open escrow</p>}
 
               {c && isOwnerWallet && c.statusCode === 0 && (
                 <Button onClick={() => act("fund_request", () => ix.fundRequest(connection, anchorWallet!, c.address))} disabled={busy} className="gap-1.5">
@@ -324,7 +324,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
                   <Undo2 className="h-4 w-4" /> Cancel &amp; refund
                 </Button>
               )}
-              {pda && !c && !chain.loading && <p className="text-sm text-muted-foreground">Actions appear once the account is readable.</p>}
+              {pda && !c && !chain.loading && <p className="text-sm text-muted-foreground">Actions appear once the account is readable</p>}
             </div>
           )}
           <TxStatus state={tx.state} onReset={tx.reset} />
@@ -337,7 +337,7 @@ export function OnchainPanel({ project, state }: { project: Project; state: Publ
             <h3 className="text-sm font-medium">Transactions</h3>
             <InfoTip>Signatures sent from BuildProof. Open one in the explorer to confirm its outcome.</InfoTip>
           </div>
-          <ul className="glass divide-y divide-foreground/[0.06] rounded-2xl">
+          <ul className="panel divide-y divide-foreground/[0.06] rounded-2xl">
             {records.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
                 <span className="capitalize">{r.kind.replace(/_/g, " ")}</span>

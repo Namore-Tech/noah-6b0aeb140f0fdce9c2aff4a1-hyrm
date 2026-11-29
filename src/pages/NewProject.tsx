@@ -61,7 +61,7 @@ export default function NewProject() {
   if (!actorId)
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Publish a project</h1>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-2 text-muted-foreground">Connect your wallet to publish. Your wallet address becomes the project owner, and only it can manage on-chain escrow.</p>
         <Button className="mt-6" onClick={() => setVisible(true)}>
           Connect wallet
@@ -71,8 +71,8 @@ export default function NewProject() {
   if (!me)
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Create your profile first</h1>
-        <p className="mt-2 text-muted-foreground">Builders see who owns a project before they join.</p>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Create your profile first</h1>
+        <p className="mt-2 text-muted-foreground">Builders see who owns a project before they join</p>
         <Button className="mt-6" onClick={() => setProfileOpen(true)}>
           Create profile
         </Button>
@@ -122,7 +122,7 @@ export default function NewProject() {
   return (
     <form onSubmit={submit} className="mx-auto max-w-3xl space-y-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Publish a project</h1>
+        <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">Publish a project</h1>
         <p className="mt-1 text-muted-foreground">Clear deliverables and milestones help builders commit, and give the community something concrete to forecast.</p>
       </div>
 
@@ -130,11 +130,11 @@ export default function NewProject() {
         <Field id="np-title" label="Project title">
           <Input id="np-title" value={f.title} onChange={set("title")} required minLength={4} maxLength={100} />
         </Field>
-        <Field id="np-sum" label="One-line summary" hint="Shown on project cards (10–240 characters).">
+        <Field id="np-sum" label="One-line summary" hint="Shown on project cards, 10–240 characters">
           <Input id="np-sum" value={f.summary} onChange={set("summary")} required minLength={10} maxLength={240} />
         </Field>
         <Field id="np-prob" label="Problem">
-          <Textarea id="np-prob" rows={3} value={f.problem} onChange={set("problem")} required minLength={10} placeholder="Who has this problem, and why existing tools fall short." />
+          <Textarea id="np-prob" rows={3} value={f.problem} onChange={set("problem")} required minLength={10} placeholder="Who has this problem, and why existing tools fall short" />
         </Field>
         <Field id="np-desc" label="Detailed description">
           <Textarea id="np-desc" rows={6} value={f.description} onChange={set("description")} required minLength={20} />
@@ -157,7 +157,7 @@ export default function NewProject() {
             </p>
           )}
         </div>
-        <Field id="np-goals" label="Goals" hint="One per line.">
+        <Field id="np-goals" label="Goals" hint="One per line">
           <Textarea id="np-goals" rows={3} value={f.goals} onChange={set("goals")} required />
         </Field>
       </Group>
@@ -186,7 +186,7 @@ export default function NewProject() {
 
       <Group title="Team and timing">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="np-skills" label="Required skills" hint="Comma-separated.">
+          <Field id="np-skills" label="Required skills" hint="Separate with commas">
             <Input id="np-skills" value={f.skills} onChange={set("skills")} required placeholder="Rust, Anchor, React" />
           </Field>
           <Field id="np-cat" label="Category">
@@ -276,7 +276,7 @@ export default function NewProject() {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="space-y-4">
-      <legend className="mb-2 text-lg font-semibold">{title}</legend>
+      <legend className="mb-2 text-lg font-medium">{title}</legend>
       {children}
     </fieldset>
   );
